@@ -9,12 +9,14 @@ export default {
   },
   transform: {
     '^.+\\.ts$': ['ts-jest', {
-      useESM: true,
+      useESM: false,
       tsconfig: {
-        module: 'ES2020'
+        module: 'CommonJS'
       }
     }]
   },
-  extensionsToTreatAsEsm: ['.ts'],
-  testPathIgnorePatterns: ['/node_modules/', '/dist/']
+  testPathIgnorePatterns: ['/node_modules/', '/dist/'],
+  transformIgnorePatterns: [
+    'node_modules/(?!@modelcontextprotocol)',
+  ]
 };

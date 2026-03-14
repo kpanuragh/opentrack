@@ -14,6 +14,12 @@ export interface BackendConfig {
   apiToken: string;
 }
 
+export interface APIClientConfig {
+  baseURL: string;
+  token: string;
+  timeout: number;
+}
+
 export interface Config {
   server: ServerConfig;
   backend: BackendConfig;
