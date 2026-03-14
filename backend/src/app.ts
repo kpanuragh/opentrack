@@ -46,7 +46,7 @@ export function createApp(): Express {
   // RATE LIMITING (disabled in test environment)
   // ============================================================================
 
-  if (env.NODE_ENV !== 'test') {
+  if (env.NODE_ENV !== 'test' && env.NODE_ENV !== 'development') {
     const limiter = rateLimit({
       windowMs: 15 * 60 * 1000, // 15 minutes
       max: 100, // limit each IP to 100 requests per windowMs

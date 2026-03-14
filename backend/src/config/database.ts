@@ -18,6 +18,8 @@ export async function initializeDatabase(): Promise<Knex> {
 
   const env = getEnv();
 
+  console.log(`Connecting to PostgreSQL at ${env.DB_HOST}:${env.DB_PORT}/${env.DB_NAME}...`);
+
   database = knex({
     client: 'pg',
     connection: {
@@ -28,21 +30,33 @@ export async function initializeDatabase(): Promise<Knex> {
       password: env.DB_PASSWORD,
     },
     pool: {
-      min: 2,
-      max: 10,
+      min: 1,
+      max: 3,
     },
+    acquireConnectionTimeout: 10000,
     migrations: {
       directory: '../db/migrations',
       extension: 'ts',
     },
   });
 
-  // Test the connection
+  // Test the connection with timeout
   try {
-    await database.raw('SELECT 1');
-    console.log('Database connection established successfully');
+    console.log('Testing database connection...');
+
+    // Use Promise.race to enforce a timeout
+    await Promise.race([
+      database.raw('SELECT 1'),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Database connection test timeout after 15 seconds')), 15000)
+      ),
+    ]);
+
+    console.log('✓ Database connection established successfully');
   } catch (error) {
-    console.error('Failed to connect to database:', error);
+    console.error('✗ Failed to connect to database:', error);
+    await database?.destroy().catch(() => {});
+    database = null;
     throw error;
   }
 
