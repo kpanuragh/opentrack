@@ -12,7 +12,7 @@ import projectService from '../services/projectService';
 import activityService from '../services/activityService';
 import financeService from '../services/financeService';
 import { formatCurrency } from '../utils/format';
-import { BarChart3, TrendingUp, Activity, CreditCard, Briefcase, Plus, Clock, CheckCircle, Target } from 'lucide-react';
+import { BarChart3, TrendingUp, Activity, CreditCard, Briefcase, CheckCircle } from 'lucide-react';
 
 export function Dashboard() {
   const { user } = useAuth();
@@ -70,101 +70,65 @@ export function Dashboard() {
 
       {/* Welcome Section */}
       <div className="mb-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-              Welcome back, {user?.email?.split('@')[0]}! 👋
-            </h2>
-            <p className="text-gray-400 mt-2">Track your progress and manage your activities</p>
-          </div>
-          <div className="hidden md:flex gap-3">
-            <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition">
-              <Plus size={18} /> New Activity
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition">
-              <Target size={18} /> New Project
-            </button>
-          </div>
-        </div>
+        <h2 className="text-2xl font-bold text-white">
+          Welcome back, {user?.email?.split('@')[0]}
+        </h2>
+        <p className="text-gray-400 mt-2">Track your progress and manage your activities</p>
       </div>
 
-      {/* Stats Grid with Gradient Cards */}
+      {/* Stats Grid - Clean and Simple */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {/* Projects Card */}
-        <div className="relative overflow-hidden rounded-xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-blue-600/5"></div>
-          <Card>
-            <CardBody className="flex items-start space-x-4 relative z-10">
-              <div className="p-3 bg-blue-600/30 rounded-lg border border-blue-500/50">
-                <Briefcase className="text-blue-400" size={24} />
-              </div>
-              <div className="flex-1">
-                <p className="text-gray-400 text-sm font-medium">Active Projects</p>
-                <p className="text-3xl font-bold text-white mt-1">
-                  {stats?.total_projects || 0}
-                </p>
-                <p className="text-xs text-gray-500 mt-2">Keep building 🚀</p>
-              </div>
-            </CardBody>
-          </Card>
-        </div>
+        <Card>
+          <CardBody className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-sm">Active Projects</p>
+              <p className="text-3xl font-bold text-white mt-2">
+                {stats?.total_projects || 0}
+              </p>
+            </div>
+            <Briefcase className="text-blue-400" size={32} />
+          </CardBody>
+        </Card>
 
         {/* Commits Card */}
-        <div className="relative overflow-hidden rounded-xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-green-600/20 to-green-600/5"></div>
-          <Card>
-            <CardBody className="flex items-start space-x-4 relative z-10">
-              <div className="p-3 bg-green-600/30 rounded-lg border border-green-500/50">
-                <CheckCircle className="text-green-400" size={24} />
-              </div>
-              <div className="flex-1">
-                <p className="text-gray-400 text-sm font-medium">Weekly Commits</p>
-                <p className="text-3xl font-bold text-white mt-1">
-                  {stats?.total_commits_this_week || 0}
-                </p>
-                <p className="text-xs text-gray-500 mt-2">Stay consistent 📈</p>
-              </div>
-            </CardBody>
-          </Card>
-        </div>
+        <Card>
+          <CardBody className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-sm">Weekly Commits</p>
+              <p className="text-3xl font-bold text-white mt-2">
+                {stats?.total_commits_this_week || 0}
+              </p>
+            </div>
+            <CheckCircle className="text-green-400" size={32} />
+          </CardBody>
+        </Card>
 
         {/* Income Card */}
-        <div className="relative overflow-hidden rounded-xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-purple-600/5"></div>
-          <Card>
-            <CardBody className="flex items-start space-x-4 relative z-10">
-              <div className="p-3 bg-purple-600/30 rounded-lg border border-purple-500/50">
-                <BarChart3 className="text-purple-400" size={24} />
-              </div>
-              <div className="flex-1">
-                <p className="text-gray-400 text-sm font-medium">Total Income</p>
-                <p className="text-3xl font-bold text-white mt-1">
-                  {financeSummary?.income ? formatCurrency(financeSummary.income) : '$0'}
-                </p>
-                <p className="text-xs text-gray-500 mt-2">Earning well 💰</p>
-              </div>
-            </CardBody>
-          </Card>
-        </div>
+        <Card>
+          <CardBody className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-sm">Total Income</p>
+              <p className="text-3xl font-bold text-white mt-2">
+                {financeSummary?.income ? formatCurrency(financeSummary.income) : '$0'}
+              </p>
+            </div>
+            <BarChart3 className="text-purple-400" size={32} />
+          </CardBody>
+        </Card>
 
         {/* Expenses Card */}
-        <div className="relative overflow-hidden rounded-xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-orange-600/20 to-orange-600/5"></div>
-          <Card>
-            <CardBody className="flex items-start space-x-4 relative z-10">
-              <div className="p-3 bg-orange-600/30 rounded-lg border border-orange-500/50">
-                <TrendingUp className="text-orange-400" size={24} />
-              </div>
-              <div className="flex-1">
-                <p className="text-gray-400 text-sm font-medium">Total Expenses</p>
-                <p className="text-3xl font-bold text-white mt-1">
-                  {financeSummary?.expenses ? formatCurrency(financeSummary.expenses) : '$0'}
-                </p>
-                <p className="text-xs text-gray-500 mt-2">Track spending 📊</p>
-              </div>
-            </CardBody>
-          </Card>
-        </div>
+        <Card>
+          <CardBody className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-sm">Total Expenses</p>
+              <p className="text-3xl font-bold text-white mt-2">
+                {financeSummary?.expenses ? formatCurrency(financeSummary.expenses) : '$0'}
+              </p>
+            </div>
+            <TrendingUp className="text-orange-400" size={32} />
+          </CardBody>
+        </Card>
       </div>
 
       {/* Main Content Grid */}
@@ -174,8 +138,8 @@ export function Dashboard() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-white">📋 Recent Activities</h3>
-                <a href="/activities" className="text-sm text-blue-400 hover:text-blue-300">View all</a>
+                <h3 className="text-lg font-semibold text-white">Recent Activities</h3>
+                <a href="/activities" className="text-sm text-blue-400 hover:text-blue-300">View all →</a>
               </div>
             </CardHeader>
             <CardBody>
@@ -184,10 +148,10 @@ export function Dashboard() {
                   {recentActivities.map((activity) => (
                     <div
                       key={activity.id}
-                      className="flex items-start space-x-4 pb-4 border-b border-gray-700 last:border-0 hover:bg-gray-800/50 p-3 rounded-lg transition"
+                      className="flex items-start space-x-4 pb-4 border-b border-gray-700 last:border-0"
                     >
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-600/40 to-blue-700/20 rounded-lg flex items-center justify-center flex-shrink-0 border border-blue-500/30">
-                        <Clock className="text-blue-400" size={20} />
+                      <div className="w-10 h-10 bg-blue-600/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Activity className="text-blue-400" size={18} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="text-sm font-semibold text-white">
@@ -196,51 +160,50 @@ export function Dashboard() {
                         <p className="text-sm text-gray-400 mt-1">
                           {activity.category} • {activity.description}
                         </p>
-                        <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-                          <Clock size={12} /> {new Date(activity.start_time).toLocaleDateString()}
+                        <p className="text-xs text-gray-500 mt-2">
+                          {new Date(activity.start_time).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12">
-                  <Activity size={40} className="mx-auto text-gray-600 mb-3" />
-                  <p className="text-gray-400">No activities yet. Create one to get started!</p>
-                </div>
+                <p className="text-gray-400 text-center py-8">No activities yet</p>
               )}
             </CardBody>
           </Card>
         </div>
 
-        {/* Quick Stats Sidebar */}
-        <div className="space-y-6">
-          {/* Projects Overview */}
+        {/* Projects Overview */}
+        <div>
           <Card>
             <CardHeader>
-              <h3 className="text-lg font-semibold text-white">📁 Active Projects</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-white">Active Projects</h3>
+                <a href="/projects" className="text-sm text-blue-400 hover:text-blue-300">View all →</a>
+              </div>
             </CardHeader>
             <CardBody>
               {projects.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {projects.map((project) => (
                     <div
                       key={project.id}
-                      className="pb-3 border-b border-gray-700 last:border-0 last:pb-0 hover:bg-gray-800/50 p-2 rounded transition"
+                      className="pb-4 border-b border-gray-700 last:border-0"
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center justify-between">
                         <h4 className="text-sm font-semibold text-white flex-1">
                           {project.name}
                         </h4>
                         {project.is_billable && (
-                          <CreditCard size={14} className="text-yellow-400 flex-shrink-0" />
+                          <CreditCard size={14} className="text-blue-400" />
                         )}
                       </div>
                       <div className="mt-2">
-                        <span className={`inline-block px-2 py-1 text-xs font-semibold rounded-full ${
+                        <span className={`inline-block px-2 py-1 text-xs font-medium rounded ${
                           project.status === 'active'
-                            ? 'bg-green-600/30 text-green-300 border border-green-500/50'
-                            : 'bg-gray-700/50 text-gray-300 border border-gray-600/50'
+                            ? 'bg-green-600/30 text-green-300'
+                            : 'bg-gray-600/30 text-gray-300'
                         }`}>
                           {project.status}
                         </span>
@@ -249,29 +212,8 @@ export function Dashboard() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8">
-                  <Briefcase size={32} className="mx-auto text-gray-600 mb-2" />
-                  <p className="text-gray-400 text-sm">No projects yet</p>
-                </div>
+                <p className="text-gray-400 text-center py-8">No projects yet</p>
               )}
-            </CardBody>
-          </Card>
-
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-lg font-semibold text-white">⚡ Quick Actions</h3>
-            </CardHeader>
-            <CardBody className="space-y-3">
-              <a href="/activities" className="block w-full px-4 py-2 bg-blue-600/20 border border-blue-500/50 text-blue-300 rounded-lg hover:bg-blue-600/30 transition text-sm font-medium text-center">
-                Log Activity
-              </a>
-              <a href="/projects" className="block w-full px-4 py-2 bg-green-600/20 border border-green-500/50 text-green-300 rounded-lg hover:bg-green-600/30 transition text-sm font-medium text-center">
-                New Project
-              </a>
-              <a href="/finances" className="block w-full px-4 py-2 bg-purple-600/20 border border-purple-500/50 text-purple-300 rounded-lg hover:bg-purple-600/30 transition text-sm font-medium text-center">
-                Record Transaction
-              </a>
             </CardBody>
           </Card>
         </div>
