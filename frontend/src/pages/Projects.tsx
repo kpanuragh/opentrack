@@ -283,72 +283,86 @@ export function Projects() {
 
       {/* Create/Edit Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="w-full max-w-md">
-            <CardHeader>
-              <h2 className="text-2xl font-bold">
+        <div className="modal-wrapper">
+          <div className="modal">
+            <div className="modal-header">
+              <h2>
                 {editingProject ? 'Edit Project' : 'Create New Project'}
               </h2>
-            </CardHeader>
-            <CardBody>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Project Name
-                  </label>
-                  <input
-                    type="text"
-                    value={newProjectName}
-                    onChange={(e) => setNewProjectName(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter project name"
-                  />
+              <button
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setEditingProject(null);
+                }}
+                className="modal-close"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body">
+              <form className="modal-form">
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label htmlFor="name">
+                      Project Name <span className="required">*</span>
+                    </label>
+                    <input
+                      id="name"
+                      type="text"
+                      value={newProjectName}
+                      onChange={(e) => setNewProjectName(e.target.value)}
+                      placeholder="Enter project name"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="start_date">
+                      Start Date <span className="required">*</span>
+                    </label>
+                    <input
+                      id="start_date"
+                      type="date"
+                      value={newProjectStartDate}
+                      onChange={(e) => setNewProjectStartDate(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-field form-field-full">
+                    <label htmlFor="description">
+                      Description
+                    </label>
+                    <textarea
+                      id="description"
+                      value={newProjectDesc}
+                      onChange={(e) => setNewProjectDesc(e.target.value)}
+                      placeholder="Enter project description"
+                      rows={3}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Start Date *
-                  </label>
-                  <input
-                    type="date"
-                    value={newProjectStartDate}
-                    onChange={(e) => setNewProjectStartDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Description
-                  </label>
-                  <textarea
-                    value={newProjectDesc}
-                    onChange={(e) => setNewProjectDesc(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter project description"
-                    rows={3}
-                  />
-                </div>
-              </div>
-              <div className="flex space-x-3 mt-6">
-                <Button
-                  variant="secondary"
-                  className="flex-1"
+              </form>
+            </div>
+            <div className="modal-footer">
+              <div className="modal-actions">
+                <button
+                  className="btn btn-cancel"
                   onClick={() => {
                     setShowCreateModal(false);
                     setEditingProject(null);
                   }}
                 >
                   Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  className="flex-1"
+                </button>
+                <button
+                  className="btn btn-primary"
                   onClick={editingProject ? handleUpdateProject : handleCreateProject}
                 >
                   {editingProject ? 'Update' : 'Create'}
-                </Button>
+                </button>
               </div>
-            </CardBody>
-          </Card>
+            </div>
+          </div>
         </div>
       )}
     </Layout>
