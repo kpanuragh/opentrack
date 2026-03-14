@@ -188,4 +188,49 @@ export class FinanceModel {
       .first();
     return result?.count || 0;
   }
+
+  /**
+   * Find finances by project (user-scoped)
+   */
+  static async findByProjectId(
+    userId: number,
+    projectId: number,
+    limit: number = 50,
+    offset: number = 0
+  ): Promise<Finance[]> {
+    return getDatabase()
+      .select('*')
+      .from('finances')
+      .where({ user_id: userId, project_id: projectId })
+      .orderBy('transaction_date', 'desc')
+      .limit(limit)
+      .offset(offset);
+  }
+
+  /**
+   * Sum expenses by project
+   */
+  static async getProjectExpenseSum(
+    userId: number,
+    projectId: number
+  ): Promise<{ total_expenses: number; by_category: Record<string, number> }> {
+    const finances = await this.findByProjectId(userId, projectId, 1000, 0);
+    let total = 0;
+    const byCategory: Record<string, number> = {};
+
+    for (const finance of finances) {
+      if (finance.type === 'expense') {
+        const amount = typeof finance.amount === 'string'
+          ? parseFloat(finance.amount)
+          : finance.amount;
+        total += amount;
+        if (!byCategory[finance.category]) {
+          byCategory[finance.category] = 0;
+        }
+        byCategory[finance.category] += amount;
+      }
+    }
+
+    return { total_expenses: total, by_category: byCategory };
+  }
 }

@@ -122,6 +122,24 @@ export const projectIdParamSchema = z.object({
   id: z.string().regex(/^\d+$/, 'Invalid ID'),
 });
 
+export const projectExpenseSchema = z.object({
+  amount: z.coerce.number().positive('Amount must be a positive number'),
+  type: z.enum(['expense', 'income'], {
+    errorMap: () => ({ message: "Type must be 'expense' or 'income'" }),
+  }),
+  category: z.string().min(1, 'Category is required'),
+  description: z.string().nullable().optional(),
+  vendor_or_client: z.string().nullable().optional(),
+  payment_method: z.string().nullable().optional(),
+  is_recurring: z.boolean().optional().default(false),
+  recurring_frequency: z.string().nullable().optional(),
+  tax_category: z.string().nullable().optional(),
+  receipt_url: z.string().url('Invalid receipt URL').nullable().optional(),
+  transaction_date: z.string().datetime('Invalid transaction_date format'),
+  tags: z.array(z.string()).optional().default([]),
+  notes: z.string().nullable().optional(),
+});
+
 // ============================================================================
 // CODE ACTIVITY SCHEMAS
 // ============================================================================

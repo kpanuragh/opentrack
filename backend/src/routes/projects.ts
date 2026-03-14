@@ -5,6 +5,7 @@
 
 import { Router, Request, Response } from 'express';
 import { ProjectService } from '../services/ProjectService';
+import { FinanceService } from '../services/FinanceService';
 import { validateRequest } from '../middleware/validation';
 import { requireAuth } from '../middleware/auth';
 import { asyncHandler } from '../middleware/errorHandler';
@@ -12,8 +13,10 @@ import {
   createProjectSchema,
   updateProjectSchema,
   projectIdParamSchema,
+  projectExpenseSchema,
+  updateFinanceSchema,
 } from '../utils/validators';
-import { ApiResponse, Project } from '../types/index';
+import { ApiResponse, Project, Finance } from '../types/index';
 import { AppErrors } from '../utils/AppError';
 
 const router = Router();
@@ -248,6 +251,151 @@ router.get(
     };
 
     res.status(200).json(response);
+  })
+);
+
+/**
+ * POST /api/projects/:id/expenses
+ * Create expense linked to project
+ */
+router.post(
+  '/:id/expenses',
+  requireAuth,
+  validateRequest(projectIdParamSchema, 'params'),
+  validateRequest(projectExpenseSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.userId!;
+    const projectId = parseInt(req.params.id);
+
+    const financeData = {
+      ...req.body,
+      user_id: userId,
+      project_id: projectId,
+      transaction_date: new Date(req.body.transaction_date),
+    };
+
+    const expense = await FinanceService.createProjectExpense(
+      userId,
+      projectId,
+      financeData
+    );
+
+    const response: ApiResponse<Finance> = {
+      success: true,
+      data: expense,
+      error: null,
+    };
+
+    res.status(201).json(response);
+  })
+);
+
+/**
+ * GET /api/projects/:id/expenses
+ * List project expenses with optional filters
+ */
+router.get(
+  '/:id/expenses',
+  requireAuth,
+  validateRequest(projectIdParamSchema, 'params'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.userId!;
+    const projectId = parseInt(req.params.id);
+    const limit = Math.min(parseInt(req.query.limit as string) || 50, 100);
+    const offset = parseInt(req.query.offset as string) || 0;
+
+    const expenses = await FinanceService.getProjectExpenses(
+      userId,
+      projectId,
+      limit,
+      offset
+    );
+
+    const response: ApiResponse<Finance[]> = {
+      success: true,
+      data: expenses,
+      error: null,
+    };
+
+    res.status(200).json(response);
+  })
+);
+
+/**
+ * GET /api/projects/:id/summary/financial
+ * Get project financial summary (budget vs expenses)
+ */
+router.get(
+  '/:id/summary/financial',
+  requireAuth,
+  validateRequest(projectIdParamSchema, 'params'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.userId!;
+    const projectId = parseInt(req.params.id);
+
+    const summary = await FinanceService.getProjectFinancialSummary(
+      userId,
+      projectId
+    );
+
+    const response: ApiResponse<typeof summary> = {
+      success: true,
+      data: summary,
+      error: null,
+    };
+
+    res.status(200).json(response);
+  })
+);
+
+/**
+ * PUT /api/projects/:id/expenses/:expenseId
+ * Update project expense
+ */
+router.put(
+  '/:id/expenses/:expenseId',
+  requireAuth,
+  validateRequest(projectIdParamSchema, 'params'),
+  validateRequest(updateFinanceSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.userId!;
+    const expenseId = parseInt(req.params.expenseId);
+
+    const updated = await FinanceService.update(userId, expenseId, req.body);
+
+    if (!updated) {
+      throw AppErrors.notFound('Expense not found');
+    }
+
+    const response: ApiResponse<Finance> = {
+      success: true,
+      data: updated,
+      error: null,
+    };
+
+    res.status(200).json(response);
+  })
+);
+
+/**
+ * DELETE /api/projects/:id/expenses/:expenseId
+ * Delete project expense
+ */
+router.delete(
+  '/:id/expenses/:expenseId',
+  requireAuth,
+  validateRequest(projectIdParamSchema, 'params'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.userId!;
+    const expenseId = parseInt(req.params.expenseId);
+
+    const deleted = await FinanceService.delete(userId, expenseId);
+
+    if (!deleted) {
+      throw AppErrors.notFound('Expense not found');
+    }
+
+    res.status(204).send();
   })
 );
 

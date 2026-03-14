@@ -6,6 +6,7 @@
 import { Finance } from '../types/index';
 import { FinanceModel } from '../models/Finance';
 import { AppErrors } from '../utils/AppError';
+import { getDatabase } from '../config/database';
 
 export interface DailySummary {
   totalIncome: number;
@@ -246,6 +247,106 @@ export class FinanceService {
       totalIncome,
       totalExpense,
       byCategory,
+    };
+  }
+
+  /**
+   * Get expenses for a specific project
+   * @param userId - ID of the user
+   * @param projectId - ID of the project
+   * @param limit - Number of entries to return (default 50)
+   * @param offset - Number of entries to skip (default 0)
+   * @returns Array of finance entries for the project
+   */
+  static async getProjectExpenses(
+    userId: number,
+    projectId: number,
+    limit: number = 50,
+    offset: number = 0
+  ): Promise<Finance[]> {
+    return FinanceModel.findByProjectId(userId, projectId, limit, offset);
+  }
+
+  /**
+   * Create project expense (links to project)
+   * @param userId - ID of the user creating the entry
+   * @param projectId - ID of the project
+   * @param data - Finance data (without id, created_at, updated_at)
+   * @returns Created finance entry
+   * @throws AppError if creation fails
+   */
+  static async createProjectExpense(
+    userId: number,
+    projectId: number,
+    data: Omit<Finance, 'id' | 'created_at' | 'updated_at'>
+  ): Promise<Finance> {
+    // Verify that project exists and belongs to user
+    const project = await getDatabase()('projects')
+      .select('id')
+      .where({ id: projectId, user_id: userId })
+      .first();
+
+    if (!project) {
+      throw AppErrors.notFound('Project not found');
+    }
+
+    // Validate that user_id matches
+    if (data.user_id !== userId) {
+      throw AppErrors.forbidden('Cannot create finance entry for another user');
+    }
+
+    const financeData = {
+      ...data,
+      user_id: userId,
+      project_id: projectId,
+    };
+
+    return FinanceModel.create(financeData);
+  }
+
+  /**
+   * Get project financial summary
+   * @param userId - ID of the user
+   * @param projectId - ID of the project
+   * @returns Financial summary with budget and expense breakdown
+   * @throws AppError if project not found
+   */
+  static async getProjectFinancialSummary(
+    userId: number,
+    projectId: number
+  ): Promise<{
+    project_id: number;
+    total_budget: number | null;
+    total_expenses: number;
+    expenses_by_category: Record<string, number>;
+    budget_remaining: number | null;
+    budget_used_percent: number | null;
+  }> {
+    // Get project budget
+    const project = await getDatabase()('projects')
+      .select('project_budget')
+      .where({ id: projectId, user_id: userId })
+      .first();
+
+    if (!project) {
+      throw AppErrors.notFound('Project not found');
+    }
+
+    // Get expense sum
+    const expenseSummary = await FinanceModel.getProjectExpenseSum(userId, projectId);
+
+    const budget = project.project_budget
+      ? parseFloat(project.project_budget)
+      : null;
+    const expenses = expenseSummary.total_expenses;
+
+    return {
+      project_id: projectId,
+      total_budget: budget,
+      total_expenses: expenses,
+      expenses_by_category: expenseSummary.by_category,
+      budget_remaining: budget ? budget - expenses : null,
+      budget_used_percent: budget ? Math.round((expenses / budget) * 100) : null,
     };
   }
 }
