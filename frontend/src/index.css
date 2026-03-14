@@ -1252,27 +1252,26 @@ h5, h6 {
   height: 48px;
   border-radius: 8px;
   cursor: pointer;
-  color: var(--text-primary);
-  border-left: 4px solid transparent;
+  color: #ffffff;
+  border: 2px solid transparent;
+  background: transparent;
   transition: all 150ms ease;
   font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .nav-item:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-@media (prefers-color-scheme: dark) {
-  .nav-item:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #4a9eff;
+  color: #ffffff;
 }
 
 .nav-item.active {
-  border-left-color: var(--input-border-focus);
-  background: rgba(59, 130, 246, 0.1);
-  color: var(--text-primary);
+  border-left-color: #4a9eff;
+  background: rgba(74, 158, 255, 0.15);
+  color: #ffffff;
+  border-color: #4a9eff;
 }
 
 .nav-item-icon {
