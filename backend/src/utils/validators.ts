@@ -168,6 +168,23 @@ export const paginationQuerySchema = z.object({
 });
 
 // ============================================================================
+// EXPORT SCHEMAS
+// ============================================================================
+
+export const exportRequestSchema = z.object({
+  format: z.enum(['csv', 'pdf']),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  includeDetails: z.boolean().default(false),
+});
+
+export const projectInvoiceSchema = z.object({
+  format: z.enum(['csv', 'pdf']),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
+
+// ============================================================================
 // Type exports for convenience
 // ============================================================================
 
@@ -182,3 +199,5 @@ export type UpdateProjectPayload = z.infer<typeof updateProjectSchema>;
 export type CreateCodeActivityPayload = z.infer<typeof createCodeActivitySchema>;
 export type UpdateCodeActivityPayload = z.infer<typeof updateCodeActivitySchema>;
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
+export type ExportRequest = z.infer<typeof exportRequestSchema>;
+export type ProjectInvoice = z.infer<typeof projectInvoiceSchema>;
