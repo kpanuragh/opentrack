@@ -90,7 +90,9 @@ export class ProjectService {
 
     return {
       ...project,
-      github_repos: JSON.parse((project as any).github_repos || '[]'),
+      github_repos: Array.isArray((project as any).github_repos)
+        ? (project as any).github_repos
+        : JSON.parse((project as any).github_repos || '[]'),
     } as Project;
   }
 
@@ -103,7 +105,9 @@ export class ProjectService {
 
     return {
       ...project,
-      github_repos: JSON.parse(((project as any).github_repos || '[]')),
+      github_repos: Array.isArray((project as any).github_repos)
+        ? (project as any).github_repos
+        : JSON.parse(((project as any).github_repos || '[]')),
     } as Project;
   }
 
@@ -127,7 +131,9 @@ export class ProjectService {
 
     return projects.map((p: any) => ({
       ...p,
-      github_repos: JSON.parse((p.github_repos || '[]')),
+      github_repos: Array.isArray(p.github_repos)
+        ? p.github_repos
+        : JSON.parse((p.github_repos || '[]')),
     } as Project));
   }
 
@@ -161,7 +167,9 @@ export class ProjectService {
 
     return {
       ...updated,
-      github_repos: JSON.parse(((updated as any).github_repos || '[]')),
+      github_repos: Array.isArray((updated as any).github_repos)
+        ? (updated as any).github_repos
+        : JSON.parse(((updated as any).github_repos || '[]')),
     } as Project;
   }
 
