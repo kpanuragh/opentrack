@@ -253,4 +253,21 @@ export class CommitModel {
       .first();
     return !!commit;
   }
+
+  /**
+   * Find commits by activity ID
+   */
+  static async findByActivityId(
+    activityId: number,
+    limit: number = 100,
+    offset: number = 0
+  ): Promise<Commit[]> {
+    return getDatabase()
+      .select('*')
+      .from('commits')
+      .where({ linked_code_activity_id: activityId })
+      .orderBy('timestamp', 'desc')
+      .limit(limit)
+      .offset(offset);
+  }
 }
