@@ -8,6 +8,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth';
+import activityRoutes from './routes/activities';
 import { errorHandler } from './middleware/errorHandler';
 import { getEnv } from './config/env';
 
@@ -76,6 +77,9 @@ export function createApp(): Express {
 
   // Auth routes
   app.use('/api/auth', authRoutes);
+
+  // Activity routes
+  app.use('/api/activities', activityRoutes);
 
   // ============================================================================
   // 404 HANDLER
