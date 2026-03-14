@@ -182,4 +182,75 @@ export class RepositoryModel {
       .first();
     return !!repo;
   }
+
+  /**
+   * Find repositories with filters
+   */
+  static async findByUserWithFilters(
+    userId: number,
+    filters: {
+      is_active?: boolean;
+      provider?: string;
+      project_id?: number;
+    } = {},
+    limit: number = 50,
+    offset: number = 0
+  ): Promise<Repository[]> {
+    let query = getDatabase()('repositories')
+      .where({ user_id: userId });
+
+    if (filters.is_active !== undefined) {
+      query = query.andWhere('is_active', filters.is_active);
+    }
+
+    if (filters.provider) {
+      query = query.andWhere('provider', filters.provider);
+    }
+
+    if (filters.project_id !== undefined) {
+      query = query.andWhere('project_id', filters.project_id);
+    }
+
+    return query
+      .orderBy('created_at', 'desc')
+      .limit(limit)
+      .offset(offset);
+  }
+
+  /**
+   * Find repository by webhook secret (for webhook verification)
+   */
+  static async findByWebhookSecret(secret: string): Promise<Repository | undefined> {
+    return getDatabase()('repositories')
+      .select('*')
+      .from('repositories')
+      .where({ webhook_secret: secret })
+      .first();
+  }
+
+  /**
+   * Update last_sync_at timestamp
+   */
+  static async updateSyncTimestamp(id: number): Promise<void> {
+    await getDatabase()('repositories')
+      .where({ id })
+      .update({ last_sync_at: new Date() });
+  }
+
+  /**
+   * Find repositories needing polling sync (older than 1 hour)
+   */
+  static async findRepositoriesNeedingSync(limit: number = 10): Promise<Repository[]> {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+
+    return getDatabase()('repositories')
+      .select('*')
+      .from('repositories')
+      .where({ is_active: true })
+      .andWhere((query) => {
+        query.whereNull('last_sync_at')
+          .orWhere('last_sync_at', '<', oneHourAgo);
+      })
+      .limit(limit);
+  }
 }
