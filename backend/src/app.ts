@@ -10,6 +10,7 @@ import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth';
 import activityRoutes from './routes/activities';
 import financeRoutes from './routes/finances';
+import projectRoutes from './routes/projects';
 import { errorHandler } from './middleware/errorHandler';
 import { getEnv } from './config/env';
 
@@ -84,6 +85,9 @@ export function createApp(): Express {
 
   // Finance routes
   app.use('/api/finances', financeRoutes);
+
+  // Project routes
+  app.use('/api/projects', projectRoutes);
 
   // ============================================================================
   // 404 HANDLER
