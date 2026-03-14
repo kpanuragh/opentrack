@@ -267,10 +267,10 @@ export function CodeActivities() {
 
       {/* Create/Edit Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="w-full max-w-2xl">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-              <h2 className="text-2xl font-bold">
+        <div className="modal-wrapper">
+          <div className="modal">
+            <div className="modal-header">
+              <h2>
                 {editingActivity ? 'Edit Code Activity' : 'Log Code Activity'}
               </h2>
               <button
@@ -278,219 +278,222 @@ export function CodeActivities() {
                   setShowCreateModal(false);
                   setEditingActivity(null);
                 }}
-                className="text-gray-400 hover:text-gray-600"
+                className="modal-close"
+                aria-label="Close"
               >
                 ✕
               </button>
             </div>
-            <div className="p-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Project *
-                  </label>
-                  <select
-                    value={formData.project_id}
-                    onChange={(e) =>
-                      setFormData({ ...formData, project_id: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Select a project</option>
-                    {projects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="modal-body">
+              <form className="modal-form">
+                <div className="form-grid">
+                  <div className="form-field form-field-full">
+                    <label htmlFor="project_id">
+                      Project <span className="required">*</span>
+                    </label>
+                    <select
+                      id="project_id"
+                      value={formData.project_id}
+                      onChange={(e) =>
+                        setFormData({ ...formData, project_id: e.target.value })
+                      }
+                    >
+                      <option value="">Select a project</option>
+                      {projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Activity Type *
-                  </label>
-                  <select
-                    value={formData.activity_type}
-                    onChange={(e) =>
-                      setFormData({ ...formData, activity_type: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="coding">Coding</option>
-                    <option value="r&d">R&D</option>
-                    <option value="research">Research</option>
-                    <option value="refactor">Refactor</option>
-                    <option value="review">Review</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="activity_type">
+                      Activity Type <span className="required">*</span>
+                    </label>
+                    <select
+                      id="activity_type"
+                      value={formData.activity_type}
+                      onChange={(e) =>
+                        setFormData({ ...formData, activity_type: e.target.value })
+                      }
+                    >
+                      <option value="coding">Coding</option>
+                      <option value="r&d">R&D</option>
+                      <option value="research">Research</option>
+                      <option value="refactor">Refactor</option>
+                      <option value="review">Review</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Status
-                  </label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) =>
-                      setFormData({ ...formData, status: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="in-progress">In Progress</option>
-                    <option value="completed">Completed</option>
-                    <option value="paused">Paused</option>
-                  </select>
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="status">
+                      Status
+                    </label>
+                    <select
+                      id="status"
+                      value={formData.status}
+                      onChange={(e) =>
+                        setFormData({ ...formData, status: e.target.value })
+                      }
+                    >
+                      <option value="in-progress">In Progress</option>
+                      <option value="completed">Completed</option>
+                      <option value="paused">Paused</option>
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Duration (minutes)
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.duration_minutes}
-                    onChange={(e) =>
-                      setFormData({ ...formData, duration_minutes: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g., 120"
-                  />
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="duration_minutes">
+                      Duration (minutes)
+                    </label>
+                    <input
+                      id="duration_minutes"
+                      type="number"
+                      value={formData.duration_minutes}
+                      onChange={(e) =>
+                        setFormData({ ...formData, duration_minutes: e.target.value })
+                      }
+                      placeholder="e.g., 120"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Start Time
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={formData.start_time}
-                    onChange={(e) =>
-                      setFormData({ ...formData, start_time: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="start_time">
+                      Start Time
+                    </label>
+                    <input
+                      id="start_time"
+                      type="datetime-local"
+                      value={formData.start_time}
+                      onChange={(e) =>
+                        setFormData({ ...formData, start_time: e.target.value })
+                      }
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    End Time
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={formData.end_time}
-                    onChange={(e) =>
-                      setFormData({ ...formData, end_time: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="end_time">
+                      End Time
+                    </label>
+                    <input
+                      id="end_time"
+                      type="datetime-local"
+                      value={formData.end_time}
+                      onChange={(e) =>
+                        setFormData({ ...formData, end_time: e.target.value })
+                      }
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Effort Level (1-10)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10"
-                    value={formData.effort_level}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        effort_level: parseInt(e.target.value) || 5,
-                      })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="effort_level">
+                      Effort Level (1-10)
+                    </label>
+                    <input
+                      id="effort_level"
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={formData.effort_level}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          effort_level: parseInt(e.target.value) || 5,
+                        })
+                      }
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Complexity (1-10)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10"
-                    value={formData.complexity}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        complexity: parseInt(e.target.value) || 5,
-                      })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="complexity">
+                      Complexity (1-10)
+                    </label>
+                    <input
+                      id="complexity"
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={formData.complexity}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          complexity: parseInt(e.target.value) || 5,
+                        })
+                      }
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Priority
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.priority}
-                    onChange={(e) =>
-                      setFormData({ ...formData, priority: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g., High, Medium, Low"
-                  />
-                </div>
+                  <div className="form-field">
+                    <label htmlFor="priority">
+                      Priority
+                    </label>
+                    <input
+                      id="priority"
+                      type="text"
+                      value={formData.priority}
+                      onChange={(e) =>
+                        setFormData({ ...formData, priority: e.target.value })
+                      }
+                      placeholder="e.g., High, Medium, Low"
+                    />
+                  </div>
 
-                <div className="col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Description
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) =>
-                      setFormData({ ...formData, description: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="What did you work on?"
-                    rows={3}
-                  />
-                </div>
+                  <div className="form-field form-field-full">
+                    <label htmlFor="description">
+                      Description
+                    </label>
+                    <textarea
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData({ ...formData, description: e.target.value })
+                      }
+                      placeholder="What did you work on?"
+                      rows={3}
+                    />
+                  </div>
 
-                <div className="col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Tags (comma-separated)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.tags}
-                    onChange={(e) =>
-                      setFormData({ ...formData, tags: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g., bug-fix, feature, refactor"
-                  />
+                  <div className="form-field form-field-full">
+                    <label htmlFor="tags">
+                      Tags (comma-separated)
+                    </label>
+                    <input
+                      id="tags"
+                      type="text"
+                      value={formData.tags}
+                      onChange={(e) =>
+                        setFormData({ ...formData, tags: e.target.value })
+                      }
+                      placeholder="e.g., bug-fix, feature, refactor"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="flex space-x-3 mt-6">
-                <Button
-                  variant="secondary"
-                  className="flex-1"
+              </form>
+            </div>
+            <div className="modal-footer">
+              <div className="modal-actions">
+                <button
+                  className="btn btn-cancel"
                   onClick={() => {
                     setShowCreateModal(false);
                     setEditingActivity(null);
                   }}
                 >
                   Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  className="flex-1"
+                </button>
+                <button
+                  className="btn btn-primary"
                   onClick={
                     editingActivity ? handleUpdateActivity : handleCreateActivity
                   }
                 >
                   {editingActivity ? 'Update' : 'Log'}
-                </Button>
+                </button>
               </div>
             </div>
-          </Card>
+          </div>
         </div>
       )}
     </Layout>
