@@ -65,22 +65,14 @@ describe('Project Expense API Endpoints', () => {
     });
 
     // Setup mock database for project queries
-    mockDb = jest.fn().mockReturnValue({
-      select: jest.fn().mockReturnValue({
-        from: jest.fn().mockReturnValue({
-          where: jest.fn().mockReturnValue({
-            first: jest.fn().mockResolvedValue({ id: projectId, project_budget: 1000 }),
-          }),
-        }),
-      }),
-    });
-    mockDb.select = jest.fn().mockReturnValue({
-      from: jest.fn().mockReturnValue({
-        where: jest.fn().mockReturnValue({
-          first: jest.fn().mockResolvedValue({ id: projectId, project_budget: 1000 }),
-        }),
-      }),
-    });
+    // The database is called as getDatabase()('projects').select(...).where(...).first()
+    const mockQueryBuilder = {
+      select: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      first: jest.fn().mockResolvedValue({ id: projectId, project_budget: 1000 }),
+    };
+
+    mockDb = jest.fn().mockReturnValue(mockQueryBuilder);
     (database.getDatabase as jest.Mock).mockReturnValue(mockDb);
   });
 
