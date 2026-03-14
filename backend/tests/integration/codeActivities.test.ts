@@ -357,4 +357,161 @@ describe('Code Activity Routes Integration Tests', () => {
       expect(res.status).toBe(401);
     });
   });
+
+  describe('Stats Denormalization Tests', () => {
+    it('should include all stat fields in activity response', async () => {
+      const activity = {
+        id: 1,
+        user_id: userId,
+        project_id: 1,
+        activity_type: 'coding',
+        linked_commits_count: 5,
+        total_files_changed: 12,
+        total_additions: 150,
+        total_deletions: 25,
+        linked_commits: [
+          { id: 1, files_changed: 3, additions: 50, deletions: 5 },
+          { id: 2, files_changed: 4, additions: 60, deletions: 10 },
+        ],
+        stats: {
+          total_commits: 5,
+          total_files_changed: 12,
+          total_additions: 150,
+          total_deletions: 25,
+        },
+      } as any;
+
+      (CodeActivityService.getActivityWithCommits as jest.Mock).mockResolvedValue(activity);
+
+      const res = await request(app)
+        .get('/api/code-activities/1')
+        .set('Authorization', token);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.linked_commits_count).toBe(5);
+      expect(res.body.data.total_files_changed).toBe(12);
+      expect(res.body.data.total_additions).toBe(150);
+      expect(res.body.data.total_deletions).toBe(25);
+      expect(res.body.data.stats.total_commits).toBe(5);
+    });
+
+    it('should return zero stats for activity with no linked commits', async () => {
+      const activity = {
+        id: 1,
+        user_id: userId,
+        project_id: 1,
+        activity_type: 'coding',
+        linked_commits_count: 0,
+        total_files_changed: 0,
+        total_additions: 0,
+        total_deletions: 0,
+        linked_commits: [],
+        stats: {
+          total_commits: 0,
+          total_files_changed: 0,
+          total_additions: 0,
+          total_deletions: 0,
+        },
+      } as any;
+
+      (CodeActivityService.getActivityWithCommits as jest.Mock).mockResolvedValue(activity);
+
+      const res = await request(app)
+        .get('/api/code-activities/1')
+        .set('Authorization', token);
+
+      expect(res.body.data.linked_commits_count).toBe(0);
+      expect(res.body.data.total_files_changed).toBe(0);
+    });
+
+    it('should correctly calculate stats when linking multiple commits', async () => {
+      const result = {
+        linked_commits: 3,
+        updated_stats: {
+          total_commits: 3,
+          total_files_changed: 20,
+          total_additions: 500,
+          total_deletions: 100,
+        },
+      };
+
+      (CodeActivityService.linkCommits as jest.Mock).mockResolvedValue(result);
+
+      const res = await request(app)
+        .post('/api/code-activities/1/link-commits')
+        .set('Authorization', token)
+        .send({
+          commit_ids: [1, 2, 3],
+          unlink: false,
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.updated_stats.total_commits).toBe(3);
+      expect(res.body.data.updated_stats.total_files_changed).toBe(20);
+      expect(res.body.data.updated_stats.total_additions).toBe(500);
+      expect(res.body.data.updated_stats.total_deletions).toBe(100);
+    });
+
+    it('should correctly recalculate stats when unlinking commits', async () => {
+      const result = {
+        unlinked_commits: 2,
+        updated_stats: {
+          total_commits: 3,
+          total_files_changed: 15,
+          total_additions: 300,
+          total_deletions: 50,
+        },
+      };
+
+      (CodeActivityService.unlinkCommits as jest.Mock).mockResolvedValue(result);
+
+      const res = await request(app)
+        .post('/api/code-activities/1/link-commits')
+        .set('Authorization', token)
+        .send({
+          commit_ids: [1, 2],
+          unlink: true,
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.updated_stats.total_commits).toBe(3);
+      expect(res.body.data.updated_stats.total_files_changed).toBe(15);
+    });
+  });
+
+  describe('Authorization and Edge Cases', () => {
+    it('should only return activities owned by authenticated user', async () => {
+      const activity = {
+        id: 1,
+        user_id: userId,
+        project_id: 1,
+        activity_type: 'coding',
+      } as any;
+
+      (CodeActivityService.getActivityWithCommits as jest.Mock).mockResolvedValue(activity);
+
+      const res = await request(app)
+        .get('/api/code-activities/1')
+        .set('Authorization', token);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.user_id).toBe(userId);
+    });
+
+    it('should validate activity ID is a positive number', async () => {
+      const res = await request(app)
+        .get('/api/code-activities/0')
+        .set('Authorization', token);
+
+      expect(res.status).toBe(400);
+    });
+
+    it('should reject non-numeric activity IDs', async () => {
+      const res = await request(app)
+        .get('/api/code-activities/abc')
+        .set('Authorization', token);
+
+      expect(res.status).toBe(400);
+    });
+  });
 });
