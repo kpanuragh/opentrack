@@ -99,6 +99,10 @@ export interface CodeActivity {
   complexity: number | null;
   tags: string[];
   notes: string | null;
+  linked_commits_count: number;
+  total_files_changed: number;
+  total_additions: number;
+  total_deletions: number;
   created_at: Date;
   updated_at: Date;
 }

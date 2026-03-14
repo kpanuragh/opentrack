@@ -196,4 +196,24 @@ export class CodeActivityModel {
       .first();
     return result?.total || 0;
   }
+
+  /**
+   * Update activity with denormalized commit stats
+   */
+  static async updateWithStats(
+    id: number,
+    data: Partial<CodeActivity & {
+      linked_commits_count: number;
+      total_files_changed: number;
+      total_additions: number;
+      total_deletions: number;
+    }>
+  ): Promise<CodeActivity | undefined> {
+    const [activity] = await getDatabase()
+      .update(data)
+      .from('code_activities')
+      .where({ id })
+      .returning('*');
+    return activity;
+  }
 }
