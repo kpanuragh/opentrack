@@ -2020,6 +2020,307 @@ git commit -m "feat: add authentication routes with integration tests"
 
 ---
 
-**End of Chunk 3** (Plan continues with remaining chunks...)
+## Chunk 4: Activity & Finance CRUD APIs
 
-Due to token limits, I'll save the complete plan and present the execution strategy.
+### Task 4.1: Create Activity Service & Routes
+
+**Files:**
+- Create: `backend/src/services/ActivityService.ts`
+- Create: `backend/src/routes/activities.ts`
+- Create: `tests/integration/activities.test.ts`
+
+Implement CRUD operations for activities (Create, Read, Update, Delete) with:
+- POST `/api/activities` - create new activity
+- GET `/api/activities` - list user's activities (paginated, filterable)
+- GET `/api/activities/:id` - get single activity
+- PUT `/api/activities/:id` - update activity
+- DELETE `/api/activities/:id` - delete activity
+- GET `/api/activities/daily` - today's summary (duration breakdown by category)
+
+**Testing approach**:
+- Write integration tests for all endpoints
+- Test auth required (return 401 without token)
+- Test data isolation (users can't access each other's activities)
+- Test validation (invalid duration, times, etc.)
+
+### Task 4.2: Create Finance Service & Routes
+
+**Files:**
+- Create: `backend/src/services/FinanceService.ts`
+- Create: `backend/src/routes/finances.ts`
+- Create: `tests/integration/finances.test.ts`
+
+Implement CRUD for finances:
+- POST `/api/finances` - create expense/income
+- GET `/api/finances` - list with filters (date range, type, category)
+- GET `/api/finances/:id` - get single entry
+- PUT `/api/finances/:id` - update
+- DELETE `/api/finances/:id` - delete
+- GET `/api/finances/summary` - daily/weekly/monthly totals
+
+---
+
+## Chunk 5: Projects & Code Activities
+
+### Task 5.1: Create Project Service & Routes
+
+**Files:**
+- Create: `backend/src/services/ProjectService.ts`
+- Create: `backend/src/routes/projects.ts`
+
+Implement:
+- POST `/api/projects` - create project
+- GET `/api/projects` - list user's projects
+- GET `/api/projects/:id` - get with stats (hours logged, expenses)
+- PUT `/api/projects/:id` - update (name, status, tech stack)
+- DELETE `/api/projects/:id` - soft delete (archive)
+
+### Task 5.2: Create Code Activity Service & Routes
+
+**Files:**
+- Create: `backend/src/services/CodeActivityService.ts`
+- Create: `backend/src/routes/code-activities.ts`
+
+Implement:
+- POST `/api/code-activities` - log coding session
+- GET `/api/code-activities` - list by project or date
+- PUT `/api/code-activities/:id` - update status, time
+- DELETE `/api/code-activities/:id` - delete
+
+---
+
+## Chunk 6: Git Integration
+
+### Task 6.1: Create Git Integration Service
+
+**Files:**
+- Create: `backend/src/services/GitIntegrationService.ts`
+- Create: `backend/src/routes/git.ts`
+
+Implement:
+- **Manual Sync Endpoint**: POST `/api/git/sync` - triggers git poll for all user repos
+- **Webhook Handler**: POST `/api/git/webhook` - receives GitHub push events
+- **Commit Storage**: Parse commits and store in database
+- **Deduplication**: Check if commit_hash exists before inserting
+- **Error Handling**: Log failures, don't fail the webhook
+
+Key logic:
+```
+webhook request → validate secret → extract commits →
+for each commit: check if exists → if not, create → return 200
+```
+
+### Task 6.2: Create Git Polling Job
+
+**Files:**
+- Create: `backend/src/jobs/gitSyncJob.ts`
+
+Implement cron job (runs every 30 minutes):
+- Get all active repositories for user
+- Run `git pull` and `git log` on each
+- Parse new commits
+- Store in database
+- Update last_sync_at timestamp
+
+---
+
+## Chunk 7: Analytics & Dashboard
+
+### Task 7.1: Create Analytics Service
+
+**Files:**
+- Create: `backend/src/services/AnalyticsService.ts`
+- Create: `backend/src/routes/analytics.ts`
+
+Implement query methods:
+- `getDailySummary(userId, date)` - time by category + expenses + commit count
+- `getProjectStats(userId)` - hours & expenses per project
+- `getWeeklyTrends(userId)` - day-by-day breakdown
+- `getFinancialSummary(userId)` - income vs expenses breakdown
+
+These feed the dashboard frontend.
+
+---
+
+## Chunk 8: Express App & Server Setup
+
+### Task 8.1: Create Express Application
+
+**Files:**
+- Create: `backend/src/app.ts`
+- Create: `backend/src/server.ts`
+
+Setup:
+```typescript
+// app.ts
+- Import all routes
+- Use middleware (CORS, helmet, rate limiting, auth, errorHandler)
+- Register routes under /api prefix
+- Export app
+
+// server.ts
+- Load environment
+- Initialize database (run migrations if needed)
+- Start scheduler (git sync job)
+- Start Express server on PORT
+- Handle graceful shutdown
+```
+
+### Task 8.2: Add Jest Configuration
+
+**Files:**
+- Create: `backend/jest.config.js`
+
+Configuration for unit + integration tests with test database
+
+---
+
+## Chunk 9: Frontend Setup & UI
+
+### Task 9.1: Initialize Frontend Project
+
+**Files:**
+- Create: `frontend/package.json`
+- Create: `frontend/tsconfig.json`
+- Create: `frontend/vite.config.ts`
+- Create: `frontend/.env.example`
+
+### Task 9.2: Create Core Frontend Components
+
+**Files:**
+- Create: `frontend/src/components/Layout/Header.tsx` - nav bar, user menu
+- Create: `frontend/src/components/Layout/Sidebar.tsx` - navigation
+- Create: `frontend/src/components/Dashboard/DailyWidget.tsx` - today's stats
+- Create: `frontend/src/pages/Login.tsx` - login form
+- Create: `frontend/src/pages/Dashboard.tsx` - main dashboard
+- Create: `frontend/src/api/client.ts` - API client wrapper
+- Create: `frontend/src/hooks/useAuth.ts` - auth state hook
+
+### Task 9.3: Create Activity & Finance Forms
+
+**Files:**
+- Create: `frontend/src/components/Activity/ActivityForm.tsx`
+- Create: `frontend/src/components/Finance/FinanceForm.tsx`
+- Create: `frontend/src/pages/Activities.tsx`
+- Create: `frontend/src/pages/Finances.tsx`
+
+---
+
+## Chunk 10: Docker & Testing Verification
+
+### Task 10.1: Create Frontend Dockerfile
+
+**Files:**
+- Create: `frontend/Dockerfile`
+
+Multi-stage build:
+- Stage 1: Build with Vite
+- Stage 2: Serve with Nginx
+
+### Task 10.2: End-to-End Test Suite
+
+**Files:**
+- Create: `tests/e2e/auth.e2e.ts` (Playwright)
+- Create: `tests/e2e/activities.e2e.ts`
+
+Test critical flows:
+- Register → Login → Navigate to Dashboard
+- Create Activity → View in Dashboard
+- Create Expense → Check total
+
+### Task 10.3: Final Verification
+
+**Steps**:
+1. Build all services: `docker-compose build`
+2. Start all services: `docker-compose up`
+3. Run migrations: `npm run migrate:latest`
+4. Seed test data: `npm run seed`
+5. Run full test suite: `npm test`
+6. Check coverage: coverage report > 80%
+7. Test manual flows through UI
+8. Verify git webhook with test push
+9. Check dashboard updates in real-time
+
+---
+
+## Execution Order & Dependencies
+
+```
+Phase 1 Dependencies:
+├── Chunk 1 ✓ (Setup)
+│   └── Chunk 2 (Database)
+│       ├── Chunk 3 (Auth)
+│       │   ├── Chunk 4 (Activities & Finances)
+│       │   ├── Chunk 5 (Projects & Code Activities)
+│       │   ├── Chunk 6 (Git Integration)
+│       │   └── Chunk 7 (Analytics)
+│       ├── Chunk 8 (Express App)
+│       ├── Chunk 9 (Frontend)
+│       └── Chunk 10 (Docker & Verification)
+```
+
+**Parallelizable**:
+- Chunks 4, 5, 6 can be developed in parallel (all depend on Chunk 3)
+- Chunks 8, 9 can be done in parallel (independent layers)
+- Chunk 10 is final integration
+
+---
+
+## Testing Coverage Goals
+
+**Backend (80%+ required)**:
+- Unit tests: AuthService, validators
+- Integration tests: All API endpoints
+- Fixtures: Test database with seed data
+
+**Frontend (60%+ for MVP)**:
+- Component tests: Forms, buttons
+- Hook tests: useAuth, useActivities
+- E2E: Critical user flows
+
+---
+
+## Success Criteria for Phase 1
+
+- [ ] User can register, login, logout
+- [ ] Can log activities (create, read, update, delete)
+- [ ] Can log finances with all fields
+- [ ] Can create projects and code activities
+- [ ] Git commits sync via webhook and polling
+- [ ] Dashboard shows today's summary (time, expenses, commits)
+- [ ] Data persists in PostgreSQL
+- [ ] All tests pass with 80%+ coverage
+- [ ] No console errors in browser/backend
+- [ ] Git webhook triggers commit capture
+- [ ] Docker compose brings up full stack
+
+---
+
+## Implementation Checklist
+
+- [ ] Chunks 1-2: Project setup & database (1-2 hours)
+- [ ] Chunk 3: Authentication (1 hour)
+- [ ] Chunk 4: Activity CRUD (1 hour)
+- [ ] Chunk 5: Finance CRUD (1 hour)
+- [ ] Chunk 6: Projects & Code Activities (1 hour)
+- [ ] Chunk 7: Git Integration (1.5 hours)
+- [ ] Chunk 8: Analytics (1 hour)
+- [ ] Chunk 9: Express setup (30 mins)
+- [ ] Chunk 10: Frontend setup (2 hours)
+- [ ] Chunk 11: UI components (3-4 hours)
+- [ ] Chunk 12: Docker & testing (1.5 hours)
+
+**Total estimated effort**: 15-18 hours of focused development
+
+---
+
+## Notes for Implementation
+
+1. **TDD throughout**: Write tests first, implement after
+2. **Commit frequently**: After each small task completes
+3. **Test database**: Use separate test DB for integration tests
+4. **Error handling**: Log errors, never silently fail
+5. **Type safety**: Strict TypeScript, no `any` types
+6. **Validation**: Zod schemas for all API inputs
+7. **Data immutability**: All updates create new objects, never mutate
+8. **Security**: Hash passwords, validate JWTs, check user_id on all queries
