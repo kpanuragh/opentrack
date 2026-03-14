@@ -77,27 +77,49 @@ export const financeIdParamSchema = z.object({
 // PROJECT SCHEMAS
 // ============================================================================
 
-export const createProjectSchema = z.object({
-  name: z.string().min(1, 'Project name is required'),
-  description: z.string().nullable().optional(),
-  status: z
-    .enum(['active', 'archived', 'on-hold'], {
-      errorMap: () => ({
-        message: "Status must be 'active', 'archived', or 'on-hold'",
-      }),
-    })
-    .optional()
-    .default('active'),
-  start_date: z.string().datetime('Invalid start_date format').nullable().optional(),
-  end_date: z.string().datetime('Invalid end_date format').nullable().optional(),
-  technology_stack: z.string().nullable().optional(),
-  tags: z.array(z.string()).optional().default([]),
+const projectBaseSchema = z.object({
+  name: z.string().min(1, 'Name required').max(255, 'Name too long'),
+  description: z.string().max(2000, 'Description too long').optional(),
+  status: z.enum(['active', 'archived', 'on-hold']).default('active'),
+  start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)'),
+  end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format').optional(),
+  github_repos: z.array(z.string().min(1).max(255)).default([]),
+  is_billable: z.boolean().default(false),
+  billing_rate: z.number().min(1, 'Billing rate must be > 0').optional(),
+  project_budget: z.number().min(1, 'Budget must be > 0').optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/, 'Invalid currency code').default('USD'),
 });
 
-export const updateProjectSchema = createProjectSchema.partial();
+export const createProjectSchema = projectBaseSchema.refine(
+  data => {
+    // If is_billable, billing_rate and project_budget are required
+    if (data.is_billable) {
+      return data.billing_rate && data.project_budget;
+    }
+    return true;
+  },
+  {
+    message: 'billing_rate and project_budget required for billable projects',
+    path: ['billing_rate'],
+  }
+).refine(
+  data => {
+    // end_date must be >= start_date
+    if (data.end_date && data.start_date) {
+      return new Date(data.end_date) >= new Date(data.start_date);
+    }
+    return true;
+  },
+  {
+    message: 'End date must be >= start date',
+    path: ['end_date'],
+  }
+);
+
+export const updateProjectSchema = projectBaseSchema.partial();
 
 export const projectIdParamSchema = z.object({
-  id: z.coerce.number().int().positive('Invalid project ID'),
+  id: z.string().regex(/^\d+$/, 'Invalid ID'),
 });
 
 // ============================================================================
