@@ -198,7 +198,7 @@ export function Finances() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <Card>
           <CardBody>
-            <p className="text-gray-600 text-sm">Total Income</p>
+            <p className="text-gray-300 text-sm">Total Income</p>
             <p className="text-2xl font-bold text-green-600 mt-2">
               {formatCurrency(totalIncome)}
             </p>
@@ -207,7 +207,7 @@ export function Finances() {
 
         <Card>
           <CardBody>
-            <p className="text-gray-600 text-sm">Total Expenses</p>
+            <p className="text-gray-300 text-sm">Total Expenses</p>
             <p className="text-2xl font-bold text-red-600 mt-2">
               {formatCurrency(totalExpense)}
             </p>
@@ -216,7 +216,7 @@ export function Finances() {
 
         <Card>
           <CardBody>
-            <p className="text-gray-600 text-sm">Net</p>
+            <p className="text-gray-300 text-sm">Net</p>
             <p
               className={`text-2xl font-bold mt-2 ${
                 totalIncome - totalExpense >= 0 ? 'text-green-600' : 'text-red-600'
@@ -285,7 +285,7 @@ export function Finances() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3">
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-white">
                         {finance.description || finance.vendor_or_client || 'Transaction'}
                       </h3>
                       <span
@@ -304,7 +304,7 @@ export function Finances() {
 
                     <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
-                        <p className="text-xs text-gray-600">Amount</p>
+                        <p className="text-xs text-gray-300">Amount</p>
                         <p
                           className={`text-sm font-bold mt-1 ${
                             finance.type === 'income' ? 'text-green-600' : 'text-red-600'
@@ -316,16 +316,16 @@ export function Finances() {
                       </div>
 
                       <div>
-                        <p className="text-xs text-gray-600">Date</p>
-                        <p className="text-sm font-medium text-gray-900 mt-1">
+                        <p className="text-xs text-gray-300">Date</p>
+                        <p className="text-sm font-medium text-white mt-1">
                           {formatDate(finance.transaction_date)}
                         </p>
                       </div>
 
                       {finance.vendor_or_client && (
                         <div>
-                          <p className="text-xs text-gray-600">Vendor/Client</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Vendor/Client</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {finance.vendor_or_client}
                           </p>
                         </div>
@@ -333,8 +333,8 @@ export function Finances() {
 
                       {finance.is_recurring && (
                         <div>
-                          <p className="text-xs text-gray-600">Recurring</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Recurring</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {finance.recurring_frequency}
                           </p>
                         </div>
@@ -379,7 +379,7 @@ export function Finances() {
       ) : (
         <Card>
           <CardBody className="text-center py-12">
-            <p className="text-gray-600 mb-4">No transactions found</p>
+            <p className="text-gray-300 mb-4">No transactions found</p>
             <Button variant="primary" onClick={openCreateModal}>
               Add your first transaction
             </Button>

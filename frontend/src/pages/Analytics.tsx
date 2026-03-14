@@ -69,7 +69,7 @@ export function Analytics() {
         {commitsByDay.length > 0 && (
           <Card>
             <CardHeader>
-              <h3 className="text-lg font-semibold text-gray-900">Commits by Day of Week</h3>
+              <h3 className="text-lg font-semibold text-white">Commits by Day of Week</h3>
             </CardHeader>
             <CardBody>
               <ResponsiveContainer width="100%" height={300}>
@@ -89,7 +89,7 @@ export function Analytics() {
         {commitsByHour.length > 0 && (
           <Card>
             <CardHeader>
-              <h3 className="text-lg font-semibold text-gray-900">Commits by Hour of Day</h3>
+              <h3 className="text-lg font-semibold text-white">Commits by Hour of Day</h3>
             </CardHeader>
             <CardBody>
               <ResponsiveContainer width="100%" height={300}>
@@ -109,18 +109,18 @@ export function Analytics() {
         {workSessions.length > 0 && (
           <Card>
             <CardHeader>
-              <h3 className="text-lg font-semibold text-gray-900">Work Sessions</h3>
+              <h3 className="text-lg font-semibold text-white">Work Sessions</h3>
             </CardHeader>
             <CardBody>
               <div className="space-y-4">
                 {workSessions.slice(0, 10).map((session: any, idx: number) => (
-                  <div key={idx} className="pb-4 border-b border-gray-200 last:border-0">
+                  <div key={idx} className="pb-4 border-b border-gray-700 last:border-0">
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="text-sm font-semibold text-gray-900">
+                        <p className="text-sm font-semibold text-white">
                           {session.date || `Session ${idx + 1}`}
                         </p>
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="text-sm text-gray-300 mt-1">
                           {session.duration_minutes ? `${session.duration_minutes} minutes` : 'Duration unknown'}
                         </p>
                       </div>
@@ -142,7 +142,7 @@ export function Analytics() {
             {commitAnalysis.by_type && Object.keys(commitAnalysis.by_type).length > 0 && (
               <Card>
                 <CardHeader>
-                  <h3 className="text-lg font-semibold text-gray-900">Commits by Type</h3>
+                  <h3 className="text-lg font-semibold text-white">Commits by Type</h3>
                 </CardHeader>
                 <CardBody>
                   <ResponsiveContainer width="100%" height={300}>
@@ -176,7 +176,7 @@ export function Analytics() {
               Object.keys(commitAnalysis.by_category).length > 0 && (
                 <Card>
                   <CardHeader>
-                    <h3 className="text-lg font-semibold text-gray-900">Commits by Category</h3>
+                    <h3 className="text-lg font-semibold text-white">Commits by Category</h3>
                   </CardHeader>
                   <CardBody>
                     <ResponsiveContainer width="100%" height={300}>
@@ -215,7 +215,7 @@ export function Analytics() {
           !commitAnalysis && (
             <Card>
               <CardBody className="text-center py-12">
-                <p className="text-gray-600">
+                <p className="text-gray-300">
                   No analytics data available yet. Start tracking your commits!
                 </p>
               </CardBody>

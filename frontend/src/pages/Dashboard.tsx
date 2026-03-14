@@ -70,10 +70,10 @@ export function Dashboard() {
 
       {/* Welcome Section */}
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">
+        <h2 className="text-2xl font-bold text-white">
           Welcome back, {user?.email}!
         </h2>
-        <p className="text-gray-600 mt-2">Here's what's happening with your activities today.</p>
+        <p className="text-gray-300 mt-2">Here's what's happening with your activities today.</p>
       </div>
 
       {/* Stats Grid */}
@@ -84,8 +84,8 @@ export function Dashboard() {
               <Briefcase className="text-blue-600" />
             </div>
             <div>
-              <p className="text-gray-600 text-sm">Active Projects</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-gray-300 text-sm">Active Projects</p>
+              <p className="text-2xl font-bold text-white">
                 {stats?.total_projects || 0}
               </p>
             </div>
@@ -98,8 +98,8 @@ export function Dashboard() {
               <Activity className="text-green-600" />
             </div>
             <div>
-              <p className="text-gray-600 text-sm">This Week Commits</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-gray-300 text-sm">This Week Commits</p>
+              <p className="text-2xl font-bold text-white">
                 {stats?.total_commits_this_week || 0}
               </p>
             </div>
@@ -112,8 +112,8 @@ export function Dashboard() {
               <BarChart3 className="text-purple-600" />
             </div>
             <div>
-              <p className="text-gray-600 text-sm">Income</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-gray-300 text-sm">Income</p>
+              <p className="text-2xl font-bold text-white">
                 {financeSummary?.income ? formatCurrency(financeSummary.income) : '$0'}
               </p>
             </div>
@@ -126,8 +126,8 @@ export function Dashboard() {
               <TrendingUp className="text-red-600" />
             </div>
             <div>
-              <p className="text-gray-600 text-sm">Expenses</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-gray-300 text-sm">Expenses</p>
+              <p className="text-2xl font-bold text-white">
                 {financeSummary?.expenses ? formatCurrency(financeSummary.expenses) : '$0'}
               </p>
             </div>
@@ -141,7 +141,7 @@ export function Dashboard() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <h3 className="text-lg font-semibold text-gray-900">Recent Activities</h3>
+              <h3 className="text-lg font-semibold text-white">Recent Activities</h3>
             </CardHeader>
             <CardBody>
               {recentActivities.length > 0 ? (
@@ -149,16 +149,16 @@ export function Dashboard() {
                   {recentActivities.map((activity) => (
                     <div
                       key={activity.id}
-                      className="flex items-start space-x-4 pb-4 border-b border-gray-200 last:border-0"
+                      className="flex items-start space-x-4 pb-4 border-b border-gray-700 last:border-0"
                     >
                       <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                         <Activity className="text-blue-600" size={20} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-semibold text-gray-900">
+                        <h4 className="text-sm font-semibold text-white">
                           {activity.name}
                         </h4>
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="text-sm text-gray-300 mt-1">
                           {activity.category} · {activity.description}
                         </p>
                         <p className="text-xs text-gray-500 mt-2">
@@ -169,7 +169,7 @@ export function Dashboard() {
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-600 text-center py-8">No activities yet</p>
+                <p className="text-gray-300 text-center py-8">No activities yet</p>
               )}
             </CardBody>
           </Card>
@@ -179,7 +179,7 @@ export function Dashboard() {
         <div>
           <Card>
             <CardHeader>
-              <h3 className="text-lg font-semibold text-gray-900">Recent Projects</h3>
+              <h3 className="text-lg font-semibold text-white">Recent Projects</h3>
             </CardHeader>
             <CardBody>
               {projects.length > 0 ? (
@@ -187,9 +187,9 @@ export function Dashboard() {
                   {projects.map((project) => (
                     <div
                       key={project.id}
-                      className="pb-4 border-b border-gray-200 last:border-0"
+                      className="pb-4 border-b border-gray-700 last:border-0"
                     >
-                      <h4 className="text-sm font-semibold text-gray-900">
+                      <h4 className="text-sm font-semibold text-white">
                         {project.name}
                       </h4>
                       <div className="mt-2 flex items-center justify-between">
@@ -204,7 +204,7 @@ export function Dashboard() {
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-600 text-center py-8">No projects yet</p>
+                <p className="text-gray-300 text-center py-8">No projects yet</p>
               )}
             </CardBody>
           </Card>

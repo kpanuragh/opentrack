@@ -109,7 +109,7 @@ export function Commits() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-gray-900 break-words">
+                        <h3 className="text-lg font-semibold text-white break-words">
                           {commit.message || '(No commit message)'}
                         </h3>
 
@@ -117,7 +117,7 @@ export function Commits() {
                           <span className="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded font-mono">
                             {commit.commit_hash.substring(0, 7)}
                           </span>
-                          <span className="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-800 rounded">
+                          <span className="inline-block px-2 py-1 text-xs bg-gray-700 text-gray-100 rounded">
                             {commit.branch}
                           </span>
                           {commit.commit_type && (
@@ -134,33 +134,33 @@ export function Commits() {
 
                         <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                           <div>
-                            <p className="text-gray-600 text-xs">Files Changed</p>
-                            <p className="font-medium text-gray-900 mt-1">
+                            <p className="text-gray-300 text-xs">Files Changed</p>
+                            <p className="font-medium text-white mt-1">
                               {commit.files_changed}
                             </p>
                           </div>
                           <div>
-                            <p className="text-gray-600 text-xs">Additions</p>
+                            <p className="text-gray-300 text-xs">Additions</p>
                             <p className="font-medium text-green-600 mt-1">
                               +{commit.additions}
                             </p>
                           </div>
                           <div>
-                            <p className="text-gray-600 text-xs">Deletions</p>
+                            <p className="text-gray-300 text-xs">Deletions</p>
                             <p className="font-medium text-red-600 mt-1">
                               -{commit.deletions}
                             </p>
                           </div>
                           <div>
-                            <p className="text-gray-600 text-xs">Date</p>
-                            <p className="font-medium text-gray-900 mt-1">
+                            <p className="text-gray-300 text-xs">Date</p>
+                            <p className="font-medium text-white mt-1">
                               {formatDateTime(commit.timestamp)}
                             </p>
                           </div>
                         </div>
 
                         {commit.author_name && (
-                          <p className="text-sm text-gray-600 mt-3">
+                          <p className="text-sm text-gray-300 mt-3">
                             by <span className="font-medium">{commit.author_name}</span>
                           </p>
                         )}
@@ -181,7 +181,7 @@ export function Commits() {
 
                       <button
                         onClick={() => copyToClipboard(commit.commit_hash)}
-                        className="ml-4 p-2 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+                        className="ml-4 p-2 text-gray-400 hover:text-gray-300 transition-colors flex-shrink-0"
                         title="Copy commit hash"
                       >
                         <Copy size={18} />
@@ -196,7 +196,7 @@ export function Commits() {
       ) : (
         <Card>
           <CardBody className="text-center py-12">
-            <p className="text-gray-600">No commits found</p>
+            <p className="text-gray-300">No commits found</p>
           </CardBody>
         </Card>
       )}

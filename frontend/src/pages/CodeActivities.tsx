@@ -169,7 +169,7 @@ export function CodeActivities() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3">
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-white">
                         {activity.activity_type}
                       </h3>
                       <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
@@ -178,14 +178,14 @@ export function CodeActivities() {
                     </div>
 
                     {activity.description && (
-                      <p className="text-sm text-gray-600 mt-2">{activity.description}</p>
+                      <p className="text-sm text-gray-300 mt-2">{activity.description}</p>
                     )}
 
                     <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-4">
                       {activity.duration_minutes && (
                         <div>
-                          <p className="text-xs text-gray-600">Duration</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Duration</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {formatDuration(activity.duration_minutes)}
                           </p>
                         </div>
@@ -193,8 +193,8 @@ export function CodeActivities() {
 
                       {activity.effort_level && (
                         <div>
-                          <p className="text-xs text-gray-600">Effort</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Effort</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {activity.effort_level}/10
                           </p>
                         </div>
@@ -202,8 +202,8 @@ export function CodeActivities() {
 
                       {activity.complexity && (
                         <div>
-                          <p className="text-xs text-gray-600">Complexity</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Complexity</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {activity.complexity}/10
                           </p>
                         </div>
@@ -211,8 +211,8 @@ export function CodeActivities() {
 
                       {activity.priority && (
                         <div>
-                          <p className="text-xs text-gray-600">Priority</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Priority</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {activity.priority}
                           </p>
                         </div>
@@ -257,7 +257,7 @@ export function CodeActivities() {
       ) : (
         <Card>
           <CardBody className="text-center py-12">
-            <p className="text-gray-600 mb-4">No code activities logged yet</p>
+            <p className="text-gray-300 mb-4">No code activities logged yet</p>
             <Button variant="primary" onClick={openCreateModal}>
               Log your first code activity
             </Button>

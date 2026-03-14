@@ -49,8 +49,8 @@ export function Register() {
       <Card className="w-full max-w-md shadow-lg">
         <CardBody className="p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Activity Tracker</h1>
-            <p className="text-gray-600">Create your account</p>
+            <h1 className="text-3xl font-bold text-white mb-2">Activity Tracker</h1>
+            <p className="text-gray-300">Create your account</p>
           </div>
 
           {error && (
@@ -99,8 +99,8 @@ export function Register() {
             </Button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <p className="text-center text-gray-600 text-sm">
+          <div className="mt-6 pt-6 border-t border-gray-700">
+            <p className="text-center text-gray-300 text-sm">
               Already have an account?{' '}
               <Link to="/login" className="text-blue-600 hover:text-blue-700 font-semibold">
                 Sign in

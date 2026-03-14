@@ -181,13 +181,13 @@ export function Projects() {
           {projects.map((project) => (
             <Card key={project.id} hover>
               <CardHeader>
-                <h3 className="text-lg font-semibold text-gray-900">{project.name}</h3>
+                <h3 className="text-lg font-semibold text-white">{project.name}</h3>
                 <span
                   className={`inline-block mt-2 px-3 py-1 text-xs font-semibold rounded-full ${
                     project.status === 'active'
                       ? 'bg-green-100 text-green-800'
                       : project.status === 'archived'
-                      ? 'bg-gray-100 text-gray-800'
+                      ? 'bg-gray-700 text-gray-100'
                       : 'bg-yellow-100 text-yellow-800'
                   }`}
                 >
@@ -195,21 +195,21 @@ export function Projects() {
                 </span>
               </CardHeader>
               <CardBody>
-                <p className="text-sm text-gray-600 mb-4">
+                <p className="text-sm text-gray-300 mb-4">
                   {project.description || 'No description'}
                 </p>
 
                 <div className="space-y-2 mb-4">
                   {project.start_date && (
                     <div className="text-sm">
-                      <span className="text-gray-600">Started:</span>
+                      <span className="text-gray-300">Started:</span>
                       <span className="ml-2 font-medium">{formatDate(project.start_date)}</span>
                     </div>
                   )}
 
                   {project.is_billable && project.billing_rate && (
                     <div className="text-sm">
-                      <span className="text-gray-600">Rate:</span>
+                      <span className="text-gray-300">Rate:</span>
                       <span className="ml-2 font-medium">
                         {formatCurrency(project.billing_rate)}/hr
                       </span>
@@ -218,7 +218,7 @@ export function Projects() {
 
                   {project.project_budget && (
                     <div className="text-sm">
-                      <span className="text-gray-600">Budget:</span>
+                      <span className="text-gray-300">Budget:</span>
                       <span className="ml-2 font-medium">
                         {formatCurrency(project.project_budget)} {project.currency}
                       </span>
@@ -239,7 +239,7 @@ export function Projects() {
                   </div>
                 )}
 
-                <div className="flex space-x-2 pt-4 border-t border-gray-200">
+                <div className="flex space-x-2 pt-4 border-t border-gray-700">
                   <Button
                     variant="outline"
                     size="sm"
@@ -264,7 +264,7 @@ export function Projects() {
       ) : (
         <Card>
           <CardBody className="text-center py-12">
-            <p className="text-gray-600 mb-4">No projects found</p>
+            <p className="text-gray-300 mb-4">No projects found</p>
             <Button
               variant="primary"
               onClick={() => {

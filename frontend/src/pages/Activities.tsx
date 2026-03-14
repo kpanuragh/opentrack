@@ -203,7 +203,7 @@ export function Activities() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3">
-                        <h3 className="text-lg font-semibold text-gray-900">
+                        <h3 className="text-lg font-semibold text-white">
                           {activity.name}
                         </h3>
                         <span className="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
@@ -212,28 +212,28 @@ export function Activities() {
                       </div>
 
                       {activity.description && (
-                        <p className="text-sm text-gray-600 mt-2">{activity.description}</p>
+                        <p className="text-sm text-gray-300 mt-2">{activity.description}</p>
                       )}
 
                       <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
-                          <p className="text-xs text-gray-600">Duration</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Duration</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {formatDuration(duration)}
                           </p>
                         </div>
 
                         <div>
-                          <p className="text-xs text-gray-600">Start Time</p>
-                          <p className="text-sm font-medium text-gray-900 mt-1">
+                          <p className="text-xs text-gray-300">Start Time</p>
+                          <p className="text-sm font-medium text-white mt-1">
                             {formatDateTime(activity.start_time)}
                           </p>
                         </div>
 
                         {activity.mood && (
                           <div>
-                            <p className="text-xs text-gray-600">Mood</p>
-                            <p className="text-sm font-medium text-gray-900 mt-1">
+                            <p className="text-xs text-gray-300">Mood</p>
+                            <p className="text-sm font-medium text-white mt-1">
                               {activity.mood}
                             </p>
                           </div>
@@ -241,8 +241,8 @@ export function Activities() {
 
                         {activity.energy_level && (
                           <div>
-                            <p className="text-xs text-gray-600">Energy</p>
-                            <p className="text-sm font-medium text-gray-900 mt-1">
+                            <p className="text-xs text-gray-300">Energy</p>
+                            <p className="text-sm font-medium text-white mt-1">
                               {activity.energy_level}/10
                             </p>
                           </div>
@@ -288,7 +288,7 @@ export function Activities() {
       ) : (
         <Card>
           <CardBody className="text-center py-12">
-            <p className="text-gray-600 mb-4">No activities logged yet</p>
+            <p className="text-gray-300 mb-4">No activities logged yet</p>
             <Button variant="primary" onClick={openCreateModal}>
               Log your first activity
             </Button>
