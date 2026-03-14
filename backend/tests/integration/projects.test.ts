@@ -6,10 +6,12 @@
 import request from 'supertest';
 import { Express } from 'express';
 import { createApp } from '../../src/app';
+import { ProjectModel } from '../../src/models/Project';
 import { Project } from '../../src/types/index';
 import * as jwt from '../../src/utils/jwt';
 
-// Mock JWT for integration tests
+// Mock ProjectModel and JWT for integration tests
+jest.mock('../../src/models/Project');
 jest.mock('../../src/utils/jwt');
 
 let app: Express;
@@ -40,6 +42,8 @@ function createTestProject(overrides: Partial<Project> = {}): Project {
 }
 
 describe('Project API Endpoints', () => {
+  const mockProjectModel = ProjectModel as jest.Mocked<typeof ProjectModel>;
+
   beforeAll(() => {
     app = createApp();
   });
@@ -51,6 +55,8 @@ describe('Project API Endpoints', () => {
       userId,
       email: 'test@example.com',
     });
+    // Mock default return for findByUserAndId to return undefined for unknown projects
+    (mockProjectModel.findByUserAndId as jest.Mock).mockResolvedValue(undefined);
   });
 
   describe('POST /api/projects - Create project', () => {
@@ -63,6 +69,24 @@ describe('Project API Endpoints', () => {
         github_repos: ['office-dashboard'],
         is_billable: false,
       };
+
+      const createdProject = {
+        id: 1,
+        user_id: userId,
+        ...projectData,
+        start_date: new Date(projectData.start_date),
+        end_date: null,
+        technology_stack: null,
+        tags: [],
+        github_repos: JSON.stringify(projectData.github_repos),
+        billing_rate: null,
+        project_budget: null,
+        currency: 'USD',
+        created_at: new Date(),
+        updated_at: new Date(),
+      };
+
+      (mockProjectModel.create as jest.Mock).mockResolvedValue(createdProject);
 
       const response = await request(app)
         .post('/api/projects')
@@ -92,6 +116,21 @@ describe('Project API Endpoints', () => {
         currency: 'USD',
       };
 
+      const createdProject = {
+        id: 2,
+        user_id: userId,
+        ...projectData,
+        start_date: new Date(projectData.start_date),
+        end_date: new Date(projectData.end_date),
+        technology_stack: null,
+        tags: [],
+        github_repos: JSON.stringify(projectData.github_repos),
+        created_at: new Date(),
+        updated_at: new Date(),
+      };
+
+      (mockProjectModel.create as jest.Mock).mockResolvedValue(createdProject);
+
       const response = await request(app)
         .post('/api/projects')
         .set('Authorization', token)
@@ -110,6 +149,27 @@ describe('Project API Endpoints', () => {
         name: 'Minimal Project',
         start_date: '2026-03-01',
       };
+
+      const createdProject = {
+        id: 3,
+        user_id: userId,
+        name: projectData.name,
+        description: null,
+        status: 'active',
+        start_date: new Date(projectData.start_date),
+        end_date: null,
+        technology_stack: null,
+        tags: [],
+        github_repos: JSON.stringify([]),
+        is_billable: false,
+        billing_rate: null,
+        project_budget: null,
+        currency: 'USD',
+        created_at: new Date(),
+        updated_at: new Date(),
+      };
+
+      (mockProjectModel.create as jest.Mock).mockResolvedValue(createdProject);
 
       const response = await request(app)
         .post('/api/projects')
@@ -219,6 +279,60 @@ describe('Project API Endpoints', () => {
   });
 
   describe('GET /api/projects - List projects', () => {
+    beforeEach(() => {
+      const mockProjects = [
+        {
+          id: 1,
+          user_id: userId,
+          name: 'Office Dashboard',
+          description: 'Internal analytics',
+          status: 'active',
+          start_date: new Date('2026-03-01'),
+          end_date: null,
+          technology_stack: null,
+          tags: [],
+          github_repos: JSON.stringify(['office-dashboard']),
+          is_billable: false,
+          billing_rate: null,
+          project_budget: null,
+          currency: 'USD',
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          id: 2,
+          user_id: userId,
+          name: 'Client X Website',
+          description: 'E-commerce rebuild',
+          status: 'active',
+          start_date: new Date('2026-02-15'),
+          end_date: new Date('2026-06-15'),
+          technology_stack: null,
+          tags: [],
+          github_repos: JSON.stringify(['client-x-api', 'client-x-frontend']),
+          is_billable: true,
+          billing_rate: 75.0,
+          project_budget: 15000.0,
+          currency: 'USD',
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+      ];
+      // Mock returns all projects by default, but tests filter based on params
+      (mockProjectModel.findByUserWithFilters as jest.Mock).mockImplementation(
+        (uid: number, status?: string, isBillable?: boolean, limit: number = 50, offset: number = 0) => {
+          let filtered = mockProjects;
+          if (isBillable !== undefined) {
+            filtered = filtered.filter(p => p.is_billable === isBillable);
+          }
+          if (status !== undefined) {
+            filtered = filtered.filter(p => p.status === status);
+          }
+          return Promise.resolve(filtered.slice(offset, offset + limit));
+        }
+      );
+    });
+
     it('should list all projects for authenticated user', async () => {
       const response = await request(app)
         .get('/api/projects')

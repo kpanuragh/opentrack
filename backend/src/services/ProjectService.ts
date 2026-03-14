@@ -117,26 +117,17 @@ export class ProjectService {
     limit: number = 50,
     offset: number = 0
   ): Promise<Project[]> {
-    let query = getDatabase()('projects')
-      .where({ user_id: userId })
-      .andWhere('status', '!=', 'archived');
+    const projects = await ProjectModel.findByUserWithFilters(
+      userId,
+      status,
+      is_billable,
+      limit,
+      offset
+    );
 
-    if (status) {
-      query = query.andWhere('status', status);
-    }
-
-    if (is_billable !== undefined) {
-      query = query.andWhere('is_billable', is_billable);
-    }
-
-    const projects = await query
-      .orderBy('created_at', 'desc')
-      .limit(limit)
-      .offset(offset);
-
-    return projects.map(p => ({
+    return projects.map((p: any) => ({
       ...p,
-      github_repos: JSON.parse(((p as any).github_repos || '[]')),
+      github_repos: JSON.parse((p.github_repos || '[]')),
     } as Project));
   }
 

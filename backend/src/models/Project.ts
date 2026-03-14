@@ -145,4 +145,32 @@ export class ProjectModel {
       .first();
     return result?.count || 0;
   }
+
+  /**
+   * Find projects for user, excluding archived, with optional filters
+   */
+  static async findByUserWithFilters(
+    userId: number,
+    status?: string,
+    isBillable?: boolean,
+    limit: number = 50,
+    offset: number = 0
+  ): Promise<Project[]> {
+    let query = getDatabase()('projects')
+      .where({ user_id: userId })
+      .andWhere('status', '!=', 'archived');
+
+    if (status) {
+      query = query.andWhere('status', status);
+    }
+
+    if (isBillable !== undefined) {
+      query = query.andWhere('is_billable', isBillable);
+    }
+
+    return query
+      .orderBy('created_at', 'desc')
+      .limit(limit)
+      .offset(offset);
+  }
 }

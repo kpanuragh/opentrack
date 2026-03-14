@@ -238,7 +238,7 @@ router.get(
     const billing = await ProjectService.getBillingData(userId, id);
 
     if (!billing) {
-      throw AppErrors.badRequest('Billing data not available for this project');
+      throw AppErrors.notFound('Billing data not available for this project');
     }
 
     const response: ApiResponse<typeof billing> = {
