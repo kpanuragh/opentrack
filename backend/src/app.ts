@@ -9,6 +9,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth';
 import activityRoutes from './routes/activities';
+import codeActivityRoutes from './routes/codeActivities';
 import financeRoutes from './routes/finances';
 import projectRoutes from './routes/projects';
 import { errorHandler } from './middleware/errorHandler';
@@ -82,6 +83,9 @@ export function createApp(): Express {
 
   // Activity routes
   app.use('/api/activities', activityRoutes);
+
+  // Code Activity routes
+  app.use('/api/code-activities', codeActivityRoutes);
 
   // Finance routes
   app.use('/api/finances', financeRoutes);
