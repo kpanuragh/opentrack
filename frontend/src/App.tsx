@@ -15,6 +15,7 @@ import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
 import { Projects } from './pages/Projects';
 import { Activities } from './pages/Activities';
+import { CodeActivities } from './pages/CodeActivities';
 import { Finances } from './pages/Finances';
 import { Commits } from './pages/Commits';
 import { Analytics } from './pages/Analytics';
@@ -51,6 +52,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Activities />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/code-activities"
+            element={
+              <ProtectedRoute>
+                <CodeActivities />
               </ProtectedRoute>
             }
           />
