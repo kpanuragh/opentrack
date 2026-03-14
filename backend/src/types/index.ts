@@ -72,6 +72,11 @@ export interface Project {
   end_date: Date | null;
   technology_stack: string | null;
   tags: string[];
+  github_repos: string[];
+  is_billable: boolean;
+  billing_rate: number | null;
+  project_budget: number | null;
+  currency: string;
   created_at: Date;
   updated_at: Date;
 }
