@@ -14,6 +14,9 @@ import financeRoutes from './routes/finances';
 import projectRoutes from './routes/projects';
 import repositoryRoutes from './routes/repositories';
 import commitRoutes from './routes/commits';
+import analysisRoutes from './routes/analysis';
+import analyticsRoutes from './routes/analytics';
+import exportRoutes from './routes/exports';
 import { errorHandler } from './middleware/errorHandler';
 import { getEnv } from './config/env';
 
@@ -100,6 +103,15 @@ export function createApp(): Express {
 
   // Commit routes
   app.use('/api', commitRoutes);
+
+  // Analysis routes
+  app.use('/api/analysis', analysisRoutes);
+
+  // Analytics routes
+  app.use('/api/analytics', analyticsRoutes);
+
+  // Export routes
+  app.use('/api/exports', exportRoutes);
 
   // ============================================================================
   // 404 HANDLER
