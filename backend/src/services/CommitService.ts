@@ -195,35 +195,8 @@ export class CommitService {
     limit: number = 50,
     offset: number = 0
   ): Promise<Commit[]> {
-    let query = getDatabase()('commits')
-      .where({ user_id: userId });
-
-    if (filters.project_id) {
-      query = query.andWhere('project_id', filters.project_id);
-    }
-    if (filters.repository_id) {
-      query = query.andWhere('repository_id', filters.repository_id);
-    }
-    if (filters.activity_id) {
-      query = query.andWhere('linked_code_activity_id', filters.activity_id);
-    }
-    if (filters.branch) {
-      query = query.andWhere('branch', filters.branch);
-    }
-    if (filters.author_email) {
-      query = query.andWhere('author_email', filters.author_email);
-    }
-    if (filters.from) {
-      query = query.andWhere('timestamp', '>=', filters.from);
-    }
-    if (filters.to) {
-      query = query.andWhere('timestamp', '<=', filters.to);
-    }
-
-    return query
-      .orderBy('timestamp', 'desc')
-      .limit(limit)
-      .offset(offset);
+    // Use the model method for all queries (including filtered ones)
+    return CommitModel.findByUserWithFilters(userId, filters, limit, offset);
   }
 
   /**
@@ -297,19 +270,8 @@ export class CommitService {
     const from = filters.from || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000); // 30 days ago
     const to = filters.to || new Date();
 
-    let baseQuery = getDatabase()
-      .select('*')
-      .from('commits')
-      .where({ user_id: userId })
-      .andWhere('timestamp', '>=', from)
-      .andWhere('timestamp', '<=', to);
-
-    if (filters.project_id) {
-      baseQuery = baseQuery.andWhere('project_id', filters.project_id);
-    }
-
     // Fetch all commits in range
-    const allCommits: any[] = await baseQuery.clone();
+    const allCommits: any[] = await CommitModel.findByUserInDateRange(userId, from, to, filters.project_id);
 
     // Summary statistics - computed from all commits
     const uniqueRepos = new Set(allCommits.map(c => c.repository_id));

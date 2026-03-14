@@ -9,11 +9,15 @@ import request from 'supertest';
 import { Express } from 'express';
 import { createApp } from '../../src/app';
 import { CommitModel } from '../../src/models/Commit';
+import { RepositoryModel } from '../../src/models/Repository';
+import { CodeActivityModel } from '../../src/models/CodeActivity';
 import { Commit } from '../../src/types/index';
 import * as jwt from '../../src/utils/jwt';
 
-// Mock CommitModel and JWT
+// Mock CommitModel, RepositoryModel, CodeActivityModel, and JWT
 jest.mock('../../src/models/Commit');
+jest.mock('../../src/models/Repository');
+jest.mock('../../src/models/CodeActivity');
 jest.mock('../../src/utils/jwt');
 
 let app: Express;
@@ -53,7 +57,7 @@ describe('Commit API Endpoints', () => {
         } as any,
       ];
 
-      (CommitModel.findByUserId as jest.Mock).mockResolvedValue(commits);
+      (CommitModel.findByUserWithFilters as jest.Mock).mockResolvedValue(commits);
 
       const res = await request(app)
         .get('/api/commits')
@@ -70,7 +74,7 @@ describe('Commit API Endpoints', () => {
         { id: 1, project_id: 1, user_id: userId } as any,
       ];
 
-      (CommitModel.findByUserId as jest.Mock).mockResolvedValue(commits);
+      (CommitModel.findByUserWithFilters as jest.Mock).mockResolvedValue(commits);
 
       const res = await request(app)
         .get('/api/commits?project_id=1')
@@ -81,7 +85,7 @@ describe('Commit API Endpoints', () => {
     });
 
     it('should filter commits by repository_id', async () => {
-      (CommitModel.findByUserId as jest.Mock).mockResolvedValue([]);
+      (CommitModel.findByUserWithFilters as jest.Mock).mockResolvedValue([]);
 
       const res = await request(app)
         .get('/api/commits?repository_id=2')
@@ -91,7 +95,7 @@ describe('Commit API Endpoints', () => {
     });
 
     it('should filter commits by activity_id', async () => {
-      (CommitModel.findByUserId as jest.Mock).mockResolvedValue([]);
+      (CommitModel.findByUserWithFilters as jest.Mock).mockResolvedValue([]);
 
       const res = await request(app)
         .get('/api/commits?activity_id=5')
@@ -101,7 +105,7 @@ describe('Commit API Endpoints', () => {
     });
 
     it('should filter commits by branch', async () => {
-      (CommitModel.findByUserId as jest.Mock).mockResolvedValue([]);
+      (CommitModel.findByUserWithFilters as jest.Mock).mockResolvedValue([]);
 
       const res = await request(app)
         .get('/api/commits?branch=feature/x')
@@ -111,7 +115,7 @@ describe('Commit API Endpoints', () => {
     });
 
     it('should support date range filtering', async () => {
-      (CommitModel.findByUserId as jest.Mock).mockResolvedValue([]);
+      (CommitModel.findByUserWithFilters as jest.Mock).mockResolvedValue([]);
 
       const res = await request(app)
         .get('/api/commits?from=2026-03-01T00:00:00Z&to=2026-03-14T23:59:59Z')
@@ -121,7 +125,7 @@ describe('Commit API Endpoints', () => {
     });
 
     it('should support pagination', async () => {
-      (CommitModel.findByUserId as jest.Mock).mockResolvedValue([]);
+      (CommitModel.findByUserWithFilters as jest.Mock).mockResolvedValue([]);
 
       const res = await request(app)
         .get('/api/commits?limit=25&offset=0')
@@ -176,13 +180,14 @@ describe('Commit API Endpoints', () => {
     });
   });
 
-  describe('GET /api/repositories/:id/commits - Get Commits by Repository', () => {
+  describe('GET /api/repositories/:repository_id/commits - Get Commits by Repository', () => {
     it('should get commits for repository', async () => {
       const commits = [
         { id: 1, repository_id: 1, user_id: userId } as any,
         { id: 2, repository_id: 1, user_id: userId } as any,
       ];
 
+      (RepositoryModel.findByUserAndId as jest.Mock).mockResolvedValue({ id: 1, repo_name: 'test' });
       (CommitModel.findByUserAndRepositoryId as jest.Mock).mockResolvedValue(commits);
 
       const res = await request(app)
@@ -227,13 +232,14 @@ describe('Commit API Endpoints', () => {
     });
   });
 
-  describe('GET /api/activities/:id/commits - Get Commits by Activity', () => {
+  describe('GET /api/activities/:activity_id/commits - Get Commits by Activity', () => {
     it('should get commits linked to activity', async () => {
       const commits = [
-        { id: 1, linked_code_activity_id: 5, user_id: userId } as any,
-        { id: 2, linked_code_activity_id: 5, user_id: userId } as any,
+        { id: 1, linked_code_activity_id: 5, user_id: userId, branch: 'main' } as any,
+        { id: 2, linked_code_activity_id: 5, user_id: userId, branch: 'main' } as any,
       ];
 
+      (CodeActivityModel.findById as jest.Mock).mockResolvedValue({ id: 5, user_id: userId });
       (CommitModel.findByActivityId as jest.Mock).mockResolvedValue(commits);
 
       const res = await request(app)
@@ -254,9 +260,11 @@ describe('Commit API Endpoints', () => {
           additions: 250,
           deletions: 80,
           timestamp: new Date(),
+          branch: 'main',
         } as any,
       ];
 
+      (CodeActivityModel.findById as jest.Mock).mockResolvedValue({ id: 5, user_id: userId });
       (CommitModel.findByActivityId as jest.Mock).mockResolvedValue(commits);
 
       const res = await request(app)
@@ -302,6 +310,8 @@ describe('Commit API Endpoints', () => {
 
   describe('GET /api/analytics/commits - Commit Analytics Dashboard', () => {
     it('should return analytics dashboard data', async () => {
+      (CommitModel.findByUserInDateRange as jest.Mock).mockResolvedValue([]);
+
       const res = await request(app)
         .get('/api/analytics/commits')
         .set('Authorization', token);
@@ -316,6 +326,8 @@ describe('Commit API Endpoints', () => {
     });
 
     it('should support date range filtering', async () => {
+      (CommitModel.findByUserInDateRange as jest.Mock).mockResolvedValue([]);
+
       const res = await request(app)
         .get('/api/analytics/commits?from=2026-03-01&to=2026-03-14')
         .set('Authorization', token);
@@ -324,6 +336,8 @@ describe('Commit API Endpoints', () => {
     });
 
     it('should support project filtering', async () => {
+      (CommitModel.findByUserInDateRange as jest.Mock).mockResolvedValue([]);
+
       const res = await request(app)
         .get('/api/analytics/commits?project_id=1')
         .set('Authorization', token);

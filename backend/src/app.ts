@@ -13,6 +13,7 @@ import codeActivityRoutes from './routes/codeActivities';
 import financeRoutes from './routes/finances';
 import projectRoutes from './routes/projects';
 import repositoryRoutes from './routes/repositories';
+import commitRoutes from './routes/commits';
 import { errorHandler } from './middleware/errorHandler';
 import { getEnv } from './config/env';
 
@@ -96,6 +97,9 @@ export function createApp(): Express {
 
   // Repository routes
   app.use('/api/repositories', repositoryRoutes);
+
+  // Commit routes
+  app.use('/api', commitRoutes);
 
   // ============================================================================
   // 404 HANDLER
