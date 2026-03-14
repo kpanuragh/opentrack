@@ -13,7 +13,7 @@ interface CardProps {
 export function Card({ children, className = '', hover = false }: CardProps) {
   return (
     <div
-      className={`bg-white rounded-lg shadow ${
+      className={`bg-gray-900 rounded-lg shadow border border-gray-700 ${
         hover ? 'hover:shadow-lg transition-shadow' : ''
       } ${className}`}
     >
@@ -29,7 +29,7 @@ interface CardHeaderProps {
 
 export function CardHeader({ children, className = '' }: CardHeaderProps) {
   return (
-    <div className={`px-6 py-4 border-b border-gray-200 ${className}`}>
+    <div className={`px-6 py-4 border-b border-gray-700 text-white ${className}`}>
       {children}
     </div>
   );
@@ -41,7 +41,7 @@ interface CardBodyProps {
 }
 
 export function CardBody({ children, className = '' }: CardBodyProps) {
-  return <div className={`px-6 py-4 ${className}`}>{children}</div>;
+  return <div className={`px-6 py-4 text-gray-100 ${className}`}>{children}</div>;
 }
 
 interface CardFooterProps {
@@ -51,7 +51,7 @@ interface CardFooterProps {
 
 export function CardFooter({ children, className = '' }: CardFooterProps) {
   return (
-    <div className={`px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg ${className}`}>
+    <div className={`px-6 py-4 border-t border-gray-700 bg-gray-800 rounded-b-lg ${className}`}>
       {children}
     </div>
   );
