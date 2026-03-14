@@ -343,4 +343,36 @@ export class CommitModel {
 
     return query.orderBy('timestamp', 'desc');
   }
+
+  /**
+   * Update commit analysis fields
+   */
+  static async updateAnalysis(
+    commitId: number,
+    analysis: {
+      commit_type?: string;
+      commit_category?: string;
+      commit_tags?: string[];
+      analyzed_at?: Date;
+    }
+  ): Promise<Commit | undefined> {
+    const [result] = await getDatabase()
+      .update(analysis)
+      .from('commits')
+      .where({ id: commitId })
+      .returning('*');
+    return result;
+  }
+
+  /**
+   * Find unanalyzed commits for a user
+   */
+  static async findUnanalyzed(userId: number, limit: number = 100): Promise<Commit[]> {
+    return getDatabase()
+      .select('*')
+      .from('commits')
+      .where({ user_id: userId })
+      .whereNull('analyzed_at')
+      .limit(limit);
+  }
 }

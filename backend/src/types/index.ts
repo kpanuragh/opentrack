@@ -142,6 +142,10 @@ export interface Commit {
   author_email: string | null;
   timestamp: Date;
   linked_code_activity_id: number | null;
+  commit_type?: string;
+  commit_category?: string;
+  commit_tags?: string[];
+  analyzed_at?: Date;
   created_at: Date;
   updated_at: Date;
 }
