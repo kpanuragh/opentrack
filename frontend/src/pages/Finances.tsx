@@ -17,6 +17,21 @@ export function Finances() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [typeFilter, setTypeFilter] = useState<'expense' | 'income' | undefined>(undefined);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingFinance, setEditingFinance] = useState<Finance | null>(null);
+  const [formData, setFormData] = useState({
+    amount: '',
+    type: 'expense' as 'income' | 'expense',
+    category: '',
+    description: '',
+    vendor_or_client: '',
+    payment_method: '',
+    transaction_date: '',
+    is_recurring: false,
+    recurring_frequency: '',
+    tax_category: '',
+    tags: '',
+  });
 
   useEffect(() => {
     loadFinances();
@@ -44,6 +59,123 @@ export function Finances() {
         setError(err.message || 'Failed to delete transaction');
       }
     }
+  };
+
+  const handleCreateFinance = async () => {
+    if (!formData.amount) {
+      setError('Amount is required');
+      return;
+    }
+    if (!formData.category.trim()) {
+      setError('Category is required');
+      return;
+    }
+    if (!formData.transaction_date) {
+      setError('Transaction date is required');
+      return;
+    }
+    try {
+      const tagsArray = formData.tags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length > 0);
+
+      const newFinance = await financeService.createFinance({
+        amount: formData.amount,
+        type: formData.type,
+        category: formData.category,
+        description: formData.description || undefined,
+        vendor_or_client: formData.vendor_or_client || undefined,
+        payment_method: formData.payment_method || undefined,
+        transaction_date: formData.transaction_date,
+        is_recurring: formData.is_recurring,
+        recurring_frequency: formData.is_recurring ? formData.recurring_frequency : undefined,
+        tax_category: formData.tax_category || undefined,
+        tags: tagsArray,
+      });
+      setFinances([newFinance, ...finances]);
+      setShowCreateModal(false);
+      resetForm();
+      setError('');
+    } catch (err: any) {
+      setError(err.message || 'Failed to create transaction');
+    }
+  };
+
+  const handleUpdateFinance = async () => {
+    if (!editingFinance || !formData.amount) {
+      setError('Amount is required');
+      return;
+    }
+    try {
+      const tagsArray = formData.tags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length > 0);
+
+      const updated = await financeService.updateFinance(editingFinance.id, {
+        amount: formData.amount,
+        type: formData.type,
+        category: formData.category,
+        description: formData.description || undefined,
+        vendor_or_client: formData.vendor_or_client || undefined,
+        payment_method: formData.payment_method || undefined,
+        transaction_date: formData.transaction_date,
+        is_recurring: formData.is_recurring,
+        recurring_frequency: formData.is_recurring ? formData.recurring_frequency : undefined,
+        tax_category: formData.tax_category || undefined,
+        tags: tagsArray,
+      });
+      setFinances(
+        finances.map((f) => (f.id === updated.id ? updated : f))
+      );
+      setShowCreateModal(false);
+      setEditingFinance(null);
+      resetForm();
+      setError('');
+    } catch (err: any) {
+      setError(err.message || 'Failed to update transaction');
+    }
+  };
+
+  const handleEditFinance = (finance: Finance) => {
+    setEditingFinance(finance);
+    setFormData({
+      amount: String(finance.amount),
+      type: finance.type,
+      category: finance.category,
+      description: finance.description || '',
+      vendor_or_client: finance.vendor_or_client || '',
+      payment_method: finance.payment_method || '',
+      transaction_date: finance.transaction_date,
+      is_recurring: finance.is_recurring || false,
+      recurring_frequency: finance.recurring_frequency || '',
+      tax_category: finance.tax_category || '',
+      tags: finance.tags ? finance.tags.join(', ') : '',
+    });
+    setShowCreateModal(true);
+  };
+
+  const resetForm = () => {
+    setFormData({
+      amount: '',
+      type: 'expense',
+      category: '',
+      description: '',
+      vendor_or_client: '',
+      payment_method: '',
+      transaction_date: '',
+      is_recurring: false,
+      recurring_frequency: '',
+      tax_category: '',
+      tags: '',
+    });
+  };
+
+  const openCreateModal = () => {
+    setEditingFinance(null);
+    resetForm();
+    setShowCreateModal(true);
   };
 
   const totalIncome = finances
@@ -130,7 +262,11 @@ export function Finances() {
             Expenses
           </button>
         </div>
-        <Button variant="primary" className="flex items-center space-x-2">
+        <Button
+          variant="primary"
+          className="flex items-center space-x-2"
+          onClick={openCreateModal}
+        >
           <Plus size={20} />
           <span>New Transaction</span>
         </Button>
@@ -220,7 +356,11 @@ export function Finances() {
                   </div>
 
                   <div className="flex space-x-2 ml-4">
-                    <Button variant="outline" size="sm">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleEditFinance(finance)}
+                    >
                       <Edit2 size={16} />
                     </Button>
                     <Button
@@ -240,9 +380,227 @@ export function Finances() {
         <Card>
           <CardBody className="text-center py-12">
             <p className="text-gray-600 mb-4">No transactions found</p>
-            <Button variant="primary">Add your first transaction</Button>
+            <Button variant="primary" onClick={openCreateModal}>
+              Add your first transaction
+            </Button>
           </CardBody>
         </Card>
+      )}
+
+      {/* Create/Edit Modal */}
+      {showCreateModal && (
+        <div className="modal-wrapper">
+          <div className="modal">
+            <div className="modal-header">
+              <h2>
+                {editingFinance ? 'Edit Transaction' : 'New Transaction'}
+              </h2>
+              <button
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setEditingFinance(null);
+                }}
+                className="modal-close"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body">
+              <form className="modal-form">
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label htmlFor="amount">
+                      Amount <span className="required">*</span>
+                    </label>
+                    <input
+                      id="amount"
+                      type="number"
+                      step="0.01"
+                      value={formData.amount}
+                      onChange={(e) =>
+                        setFormData({ ...formData, amount: e.target.value })
+                      }
+                      placeholder="e.g., 50.00"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="type">
+                      Type <span className="required">*</span>
+                    </label>
+                    <select
+                      id="type"
+                      value={formData.type}
+                      onChange={(e) =>
+                        setFormData({ ...formData, type: e.target.value as 'income' | 'expense' })
+                      }
+                    >
+                      <option value="expense">Expense</option>
+                      <option value="income">Income</option>
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="category">
+                      Category <span className="required">*</span>
+                    </label>
+                    <input
+                      id="category"
+                      type="text"
+                      value={formData.category}
+                      onChange={(e) =>
+                        setFormData({ ...formData, category: e.target.value })
+                      }
+                      placeholder="e.g., Food, Transport"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="payment_method">
+                      Payment Method
+                    </label>
+                    <input
+                      id="payment_method"
+                      type="text"
+                      value={formData.payment_method}
+                      onChange={(e) =>
+                        setFormData({ ...formData, payment_method: e.target.value })
+                      }
+                      placeholder="e.g., Credit Card, Cash"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="transaction_date">
+                      Transaction Date <span className="required">*</span>
+                    </label>
+                    <input
+                      id="transaction_date"
+                      type="datetime-local"
+                      value={formData.transaction_date}
+                      onChange={(e) =>
+                        setFormData({ ...formData, transaction_date: e.target.value })
+                      }
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="vendor_or_client">
+                      Vendor/Client
+                    </label>
+                    <input
+                      id="vendor_or_client"
+                      type="text"
+                      value={formData.vendor_or_client}
+                      onChange={(e) =>
+                        setFormData({ ...formData, vendor_or_client: e.target.value })
+                      }
+                      placeholder="e.g., Amazon, Client Name"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="tax_category">
+                      Tax Category
+                    </label>
+                    <input
+                      id="tax_category"
+                      type="text"
+                      value={formData.tax_category}
+                      onChange={(e) =>
+                        setFormData({ ...formData, tax_category: e.target.value })
+                      }
+                      placeholder="e.g., Deductible, VAT"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="is_recurring">
+                      <input
+                        id="is_recurring"
+                        type="checkbox"
+                        checked={formData.is_recurring}
+                        onChange={(e) =>
+                          setFormData({ ...formData, is_recurring: e.target.checked })
+                        }
+                      />
+                      <span>Recurring</span>
+                    </label>
+                  </div>
+
+                  {formData.is_recurring && (
+                    <div className="form-field">
+                      <label htmlFor="recurring_frequency">
+                        Frequency
+                      </label>
+                      <input
+                        id="recurring_frequency"
+                        type="text"
+                        value={formData.recurring_frequency}
+                        onChange={(e) =>
+                          setFormData({ ...formData, recurring_frequency: e.target.value })
+                        }
+                        placeholder="e.g., Monthly, Weekly"
+                      />
+                    </div>
+                  )}
+
+                  <div className="form-field form-field-full">
+                    <label htmlFor="description">
+                      Description
+                    </label>
+                    <textarea
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData({ ...formData, description: e.target.value })
+                      }
+                      placeholder="Transaction details"
+                      rows={3}
+                    />
+                  </div>
+
+                  <div className="form-field form-field-full">
+                    <label htmlFor="tags">
+                      Tags (comma-separated)
+                    </label>
+                    <input
+                      id="tags"
+                      type="text"
+                      value={formData.tags}
+                      onChange={(e) =>
+                        setFormData({ ...formData, tags: e.target.value })
+                      }
+                      placeholder="e.g., travel, business, personal"
+                    />
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div className="modal-footer">
+              <div className="modal-actions">
+                <button
+                  className="btn btn-cancel"
+                  onClick={() => {
+                    setShowCreateModal(false);
+                    setEditingFinance(null);
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="btn btn-primary"
+                  onClick={
+                    editingFinance ? handleUpdateFinance : handleCreateFinance
+                  }
+                >
+                  {editingFinance ? 'Update' : 'Add'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </Layout>
   );
