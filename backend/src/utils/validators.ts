@@ -49,7 +49,7 @@ export const activityIdParamSchema = z.object({
 // ============================================================================
 
 export const createFinanceSchema = z.object({
-  amount: z.string().min(1, 'Amount is required'),
+  amount: z.coerce.number().positive('Amount must be a positive number'),
   type: z.enum(['expense', 'income'], {
     errorMap: () => ({ message: "Type must be 'expense' or 'income'" }),
   }),
@@ -67,7 +67,7 @@ export const createFinanceSchema = z.object({
   notes: z.string().nullable().optional(),
 });
 
-export const updateFinanceSchema = createFinanceSchema.partial();
+export const updateFinanceSchema = createFinanceSchema.partial().passthrough();
 
 export const financeIdParamSchema = z.object({
   id: z.coerce.number().int().positive('Invalid finance ID'),

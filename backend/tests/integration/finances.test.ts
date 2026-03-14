@@ -243,7 +243,14 @@ describe('Finance Routes Integration Tests', () => {
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(response.body.data).toEqual(finances);
+      // Convert Date objects to ISO strings for comparison (as JSON does)
+      const expectedData = finances.map(f => ({
+        ...f,
+        transaction_date: f.transaction_date.toISOString(),
+        created_at: typeof f.created_at === 'string' ? f.created_at : f.created_at.toISOString(),
+        updated_at: typeof f.updated_at === 'string' ? f.updated_at : f.updated_at.toISOString(),
+      }));
+      expect(response.body.data).toEqual(expectedData);
       expect(FinanceModel.findByUserAndType).toHaveBeenCalledWith(
         userId,
         'expense',
@@ -293,7 +300,14 @@ describe('Finance Routes Integration Tests', () => {
         .query({ category: 'Transportation' });
 
       expect(response.status).toBe(200);
-      expect(response.body.data).toEqual(finances);
+      // Convert Date objects to ISO strings for comparison (as JSON does)
+      const expectedData = finances.map(f => ({
+        ...f,
+        transaction_date: f.transaction_date.toISOString(),
+        created_at: typeof f.created_at === 'string' ? f.created_at : f.created_at.toISOString(),
+        updated_at: typeof f.updated_at === 'string' ? f.updated_at : f.updated_at.toISOString(),
+      }));
+      expect(response.body.data).toEqual(expectedData);
       expect(FinanceModel.findByUserAndCategory).toHaveBeenCalled();
     });
 

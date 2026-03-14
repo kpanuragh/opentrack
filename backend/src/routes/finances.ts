@@ -69,15 +69,52 @@ router.get(
   requireAuth,
   asyncHandler(async (req: Request, res: Response) => {
     const userId = req.userId!;
-    const limit = Math.min(
-      parseInt(req.query.limit as string) || 50,
-      100
-    );
-    const offset = parseInt(req.query.offset as string) || 0;
-    const type = req.query.type as 'expense' | 'income' | undefined;
-    const category = req.query.category as string | undefined;
+
+    // Validate and parse query parameters
+    const limitParam = req.query.limit as string | undefined;
+    const offsetParam = req.query.offset as string | undefined;
+
+    // Validate limit
+    if (limitParam) {
+      const parsedLimit = parseInt(limitParam);
+      if (isNaN(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+        throw AppErrors.validationError('Limit must be a positive integer between 1 and 100');
+      }
+    }
+
+    // Validate offset
+    if (offsetParam) {
+      const parsedOffset = parseInt(offsetParam);
+      if (isNaN(parsedOffset) || parsedOffset < 0) {
+        throw AppErrors.validationError('Offset must be a non-negative integer');
+      }
+    }
+
+    // Validate date format if provided
     const startDate = req.query.startDate as string | undefined;
     const endDate = req.query.endDate as string | undefined;
+
+    if (startDate) {
+      const parsedStart = new Date(startDate);
+      if (isNaN(parsedStart.getTime())) {
+        throw AppErrors.validationError('startDate must be a valid ISO date');
+      }
+    }
+
+    if (endDate) {
+      const parsedEnd = new Date(endDate);
+      if (isNaN(parsedEnd.getTime())) {
+        throw AppErrors.validationError('endDate must be a valid ISO date');
+      }
+    }
+
+    const limit = Math.min(
+      parseInt(limitParam || '50'),
+      100
+    );
+    const offset = parseInt(offsetParam || '0');
+    const type = req.query.type as 'expense' | 'income' | undefined;
+    const category = req.query.category as string | undefined;
 
     let finances: Finance[] = [];
 
@@ -237,6 +274,11 @@ router.put(
   asyncHandler(async (req: Request, res: Response) => {
     const userId = req.userId!;
     const id = parseInt(req.params.id);
+
+    // Prevent changing user_id
+    if (req.body.user_id !== undefined) {
+      throw AppErrors.forbidden('Cannot change user_id of a finance entry');
+    }
 
     // Prepare update data
     const updateData = {
