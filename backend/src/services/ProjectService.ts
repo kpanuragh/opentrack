@@ -230,9 +230,13 @@ export class ProjectService {
 
     if (project.is_billable) {
       result.billable_hours = Math.round(totalHours * 100) / 100;
-      result.billing_rate = project.billing_rate || undefined;
+      if (project.billing_rate) {
+        result.billing_rate = project.billing_rate;
+      }
       result.earned = Math.round(earned * 100) / 100;
-      result.project_budget = project.project_budget || undefined;
+      if (project.project_budget) {
+        result.project_budget = project.project_budget;
+      }
       result.budget_used = Math.round(budgetUsed * 100) / 100;
       result.budget_remaining = Math.round(budgetRemaining * 100) / 100;
       result.budget_percentage = Math.round(budgetPercentage * 100) / 100;

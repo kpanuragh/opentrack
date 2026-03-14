@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+
 /**
  * Integration tests for Project API endpoints
  * Tests CRUD operations, filtering, reporting endpoints, and freelance billing calculations
