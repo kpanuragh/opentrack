@@ -12,6 +12,7 @@ import activityRoutes from './routes/activities';
 import codeActivityRoutes from './routes/codeActivities';
 import financeRoutes from './routes/finances';
 import projectRoutes from './routes/projects';
+import repositoryRoutes from './routes/repositories';
 import { errorHandler } from './middleware/errorHandler';
 import { getEnv } from './config/env';
 
@@ -92,6 +93,9 @@ export function createApp(): Express {
 
   // Project routes
   app.use('/api/projects', projectRoutes);
+
+  // Repository routes
+  app.use('/api/repositories', repositoryRoutes);
 
   // ============================================================================
   // 404 HANDLER
